@@ -8,7 +8,7 @@ const GREENS = [
   ["#729530", "#486A1D"], ["#B39B32", "#80701F"],
 ];
 
-function paintLeaf(ctx, x, y, angle, len) {
+export function paintLeaf(ctx, x, y, angle, len) {
   const [light, dark] = GREENS[Math.random() < 0.08 ? 4 : Math.floor(Math.random() * 4)];
   const wide = len * rand(0.21, 0.28), curl = rand(-0.14, 0.14) * len;
   const mid = (t) => curl * Math.sin(Math.PI * t);                  // curved midrib

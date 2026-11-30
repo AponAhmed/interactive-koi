@@ -1,10 +1,13 @@
 import { NUMBERS } from "./content.js";
 import * as pictures from "./pictures.js";
+import { paintArt } from "./painted.js";
+import { TOPICS } from "./questions.js";
 
 const DONE_AFTER = 2600; // ms to enjoy the right answer before the card closes
 
 // The question card. It shows and speaks a question, and reports when it is answered.
 export function createQuiz({ root, settings, speech, sound }) {
+  const topic = root.querySelector(".quiz-topic");
   const prompt = root.querySelector(".quiz-prompt");
   const picture = root.querySelector(".quiz-picture");
   const choices = root.querySelector(".quiz-choices");
@@ -41,7 +44,25 @@ export function createQuiz({ root, settings, speech, sound }) {
     return part;
   }
 
+  // a ring of stars flying out of the right answer
+  function celebrate(element) {
+    const box = element.getBoundingClientRect(), burst = document.createElement("div");
+    burst.className = "burst";
+    burst.style.left = `${box.x + box.width / 2}px`;
+    burst.style.top = `${box.y + box.height / 2}px`;
+    for (let i = 0; i < 16; i++) {
+      const a = (i / 16) * Math.PI * 2, far = 90 + (i % 3) * 45;
+      const star = document.createElement("i");
+      star.style.cssText = `--x: ${Math.cos(a) * far}px; --y: ${Math.sin(a) * far}px; --c: ${["#FFD21F", "#FF7EB3", "#6FE0FF", "#8BE36B"][i % 4]}`;
+      burst.append(star);
+    }
+    document.body.append(burst);
+    setTimeout(() => burst.remove(), 1100);
+  }
+
   function render() {
+    const about = TOPICS.find((t) => t.id === question.topic);
+    topic.innerHTML = pictures.emoji(about.icon) + `<span>${about.name}</span>`;
     // "listen and find" only works if it can be heard; otherwise write the whole question
     const heard = languages().some((l) => speech.hears(l));
     const words = (heard && question.shown) || question.prompt;
@@ -55,6 +76,7 @@ export function createQuiz({ root, settings, speech, sound }) {
       answers = question.choices.map(card);
       choices.replaceChildren(...answers);
     }
+    paintArt(root);
   }
 
   function answer(choice, element) {
@@ -69,6 +91,7 @@ export function createQuiz({ root, settings, speech, sound }) {
     if (choice.correct) {
       solved = true;
       element.classList.add("is-right");
+      celebrate(element);
       root.classList.add("is-solved");
       sound.cheer();
       speak(question.reward);
@@ -97,7 +120,7 @@ export function createQuiz({ root, settings, speech, sound }) {
   }
 
   root.querySelector(".quiz-close").addEventListener("click", () => {
-    if (!solved) close(); // a solved card closes itself, and fills the basket
+    if (!solved) close(); // a solved card closes itself, and fills the bottle
   });
   replay.addEventListener("click", () => speak(question.prompt));
   root.addEventListener("keydown", (e) => { if (e.key === "Escape" && !solved) close(); });

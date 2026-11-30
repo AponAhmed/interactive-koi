@@ -14,7 +14,7 @@
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Baloo+Da+2:wght@500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/src/styles/main.css">
 </head>
 <body>
@@ -57,15 +57,29 @@
     <p class="hint" id="hint">Tap the water to feed · tap a koi · drag the hyacinths</p>
   </main>
 
-  <button class="basket" id="basket" type="button" hidden>
-    <svg viewBox="0 0 120 110" aria-hidden="true">
-      <path d="M22 50C22 8 98 8 98 50" fill="none" stroke="#8B5A2B" stroke-width="7" stroke-linecap="round"/>
-      <g class="basket-food"></g>
-      <path d="M10 52h100l-12 48a8 8 0 0 1-8 6H30a8 8 0 0 1-8-6Z" fill="#B97A37" stroke="#5A3314" stroke-width="3"/>
-      <path d="M18 68h84M22 84h76M40 56l4 46M60 56v46M80 56l-4 46" fill="none" stroke="#7A4A1E" stroke-width="3"/>
-      <rect x="6" y="48" width="108" height="11" rx="5" fill="#D79A53" stroke="#5A3314" stroke-width="3"/>
+  <button class="bottle" id="bottle" type="button" hidden>
+    <svg viewBox="0 0 100 142" aria-hidden="true">
+      <defs>
+        <linearGradient id="bottle-glass" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0" stop-color="#D8FBFF" stop-opacity=".5"/><stop offset=".18" stop-color="#D8FBFF" stop-opacity=".16"/>
+          <stop offset=".7" stop-color="#D8FBFF" stop-opacity=".1"/><stop offset="1" stop-color="#D8FBFF" stop-opacity=".42"/>
+        </linearGradient>
+        <linearGradient id="bottle-cork" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#8E5A2A"/><stop offset=".35" stop-color="#E3B273"/><stop offset="1" stop-color="#7A4A20"/></linearGradient>
+        <radialGradient id="bottle-pellet" cx="35%" cy="30%" r="75%"><stop offset="0" stop-color="#F6CD8A"/><stop offset=".55" stop-color="#B7762F"/><stop offset="1" stop-color="#633712"/></radialGradient>
+      </defs>
+      <path d="M35 26h30v9c0 9 24 14 24 34v53q0 16-17 16H28q-17 0-17-16V69c0-20 24-25 24-34Z" fill="url(#bottle-glass)"/>
+      <g class="bottle-food"></g>
+      <!-- the front of the glass: outline, thick base and reflections, over the food -->
+      <path d="M35 26h30v9c0 9 24 14 24 34v53q0 16-17 16H28q-17 0-17-16V69c0-20 24-25 24-34Z" fill="none" stroke="#E6FDFF" stroke-width="2.6" stroke-linejoin="round" opacity=".9"/>
+      <path d="M17 126q3 8 13 8h40q10 0 13-8" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round" opacity=".45"/>
+      <path d="M19 72v46" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".55"/>
+      <path d="M19 62q3-9 14-17" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".6"/>
+      <path d="M82 80v22" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round" opacity=".4"/>
+      <rect x="37" y="5" width="26" height="19" rx="5" fill="url(#bottle-cork)" stroke="#5A3314" stroke-width="1.5"/>
+      <path d="M43 11h4M52 17h5M55 10h3" stroke="#7A4A20" stroke-width="1.6" stroke-linecap="round"/>
+      <rect x="31" y="21" width="38" height="9" rx="4.5" fill="#CFF6FA" fill-opacity=".55" stroke="#E6FDFF" stroke-width="2"/>
     </svg>
-    <span class="basket-count" aria-hidden="true"></span>
+    <span class="bottle-count" aria-hidden="true"></span>
   </button>
 
   <div class="task" id="task" role="status" hidden>
@@ -80,6 +94,7 @@
           <!-- Lucide icon: volume-2 -->
           <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M11 4.702a.705.705 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298z"/><path d="M16 9a5 5 0 0 1 0 6"/><path d="M19.364 18.364a9 9 0 0 0 0-12.728"/></svg>
         </button>
+        <p class="quiz-topic"></p>
         <button class="btn quiz-close" type="button" aria-label="Close">
           <!-- Lucide icon: x -->
           <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
@@ -100,7 +115,7 @@
         <button class="btn panel-close" type="button" aria-label="Close"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button>
       </div>
       <form>
-        <label class="switch"><input type="checkbox" name="learning"> Learning game (food basket and questions)</label>
+        <label class="switch"><input type="checkbox" name="learning"> Learning game (food bottle and questions)</label>
         <fieldset>
           <legend>Child's age</legend>
           <div class="options">
@@ -123,7 +138,7 @@
           <div class="topics" data-topics></div>
         </details>
         <details>
-          <summary>Difficulty and basket</summary>
+          <summary>Difficulty and food</summary>
         <fieldset>
           <legend>Answers to choose from</legend>
           <div class="options">
@@ -134,11 +149,11 @@
           </div>
         </fieldset>
         <fieldset>
-          <legend>Food in a full basket</legend>
+          <legend>Food in a full bottle</legend>
           <div class="options">
-            <label><input type="radio" name="basket" value="6"><span>6</span></label>
-            <label><input type="radio" name="basket" value="12"><span>12</span></label>
-            <label><input type="radio" name="basket" value="18"><span>18</span></label>
+            <label><input type="radio" name="bottle" value="6"><span>6</span></label>
+            <label><input type="radio" name="bottle" value="12"><span>12</span></label>
+            <label><input type="radio" name="bottle" value="18"><span>18</span></label>
           </div>
         </fieldset>
         </details>

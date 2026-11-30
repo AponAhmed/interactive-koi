@@ -8,7 +8,7 @@ const HOLD = 2000; // ms the button must be held, so small children don't wander
 const SWITCHES = TOPICS.flatMap(({ id, name }) => (id === "letter"
   ? [{ id: "letter:en", name: "English letters", script: "en" }, { id: "letter:bn", name: "Bangla letters", script: "bn" }]
   : [{ id, name }]));
-const NUMERIC = ["age", "basket", "choices"];
+const NUMERIC = ["age", "bottle", "choices"];
 
 // The parents' settings: opened by holding the gear button.
 export function initParentPanel({ button, tip, panel, settings, speech, progress }) {
@@ -35,7 +35,7 @@ export function initParentPanel({ button, tip, panel, settings, speech, progress
 
   function show() {
     form.elements.learning.checked = settings.learning;
-    for (const name of ["age", "lang", "basket", "choices", "rate"]) form.elements[name].value = String(settings[name]);
+    for (const name of ["age", "lang", "bottle", "choices", "rate"]) form.elements[name].value = String(settings[name]);
     for (const box of form.querySelectorAll("input[name=topic]")) {
       const script = SWITCHES.find((s) => s.id === box.value).script;
       const unused = !!script && !settings.languages.includes(script); // that language is off

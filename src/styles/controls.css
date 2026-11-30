@@ -11,12 +11,13 @@
   place-items: center;
   width: var(--btn);
   height: var(--btn);
-  border-radius: calc(var(--btn) * .23);
-  border: 1px solid rgba(255, 255, 255, .12);
-  background: rgba(0, 0, 0, .3);
+  border-radius: 50%;
+  border: 2px solid rgba(255, 255, 255, .35);
+  background: linear-gradient(rgba(30, 110, 118, .75), rgba(4, 40, 46, .75));
+  box-shadow: 0 4px 12px rgba(0, 10, 12, .4);
   transition: border-color var(--fast) var(--ease), background-color var(--fast) var(--ease);
 }
-.btn:hover { border-color: rgba(255, 255, 255, .24); background-color: rgba(0, 0, 0, .42); }
+.btn:hover { border-color: rgba(255, 255, 255, .7); }
 .btn[hidden] { display: none; }
 .icon {
   width: calc(var(--btn) * .45);

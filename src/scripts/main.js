@@ -36,7 +36,7 @@ $("sound").addEventListener("click", () => { if (!sound.on) speech.stop(); });
 window.addEventListener("pointerup", () => speech.unlock(), { once: true });
 
 const lessons = createLessons({
-  basketButton: $("basket"), quizRoot: $("quiz"), taskBanner: $("task"), settings, speech, sound,
+  bottleButton: $("bottle"), quizRoot: $("quiz"), taskBanner: $("task"), settings, speech, sound,
   onSolved: () => pond?.celebrate(),
 });
 initParentPanel({
@@ -44,7 +44,7 @@ initParentPanel({
   settings, speech, progress: lessons.progress,
 });
 
-// a tap on open water feeds the koi, as long as the basket has food
+// a tap on open water feeds the koi, as long as the bottle has food
 function onWater(x, y) {
   const pellets = lessons.takeFood();
   if (pellets === 0) return;

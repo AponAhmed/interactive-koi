@@ -4,7 +4,7 @@ import { LOOKS } from "./looks.js";
 import { update } from "./behaviour.js";
 import { separate, touches } from "./contact.js";
 import { clamp } from "../utils/math.js";
-import { LEAP_TIME, LAZY } from "./constants.js";
+import { N, LEAP_TIME, LAZY, LEAVE_AFTER, LEAVE_EVERY } from "./constants.js";
 
 // The group of koi. `painted` is the list of loaded sprites (empty when koi are drawn in code);
 // `view` holds the current screen size and scale.
@@ -12,6 +12,7 @@ export function createSchool(painted, view) {
   const useGL = painted.length > 0;
   let fish = [];
   let grown = 0; // the fish length the school was last sized for
+  let starved = 0; // seconds spent with nothing to eat
 
   // length of the biggest fish
   const fishLen = () => clamp(340 * view.unit, 150, 820) * (useGL ? 1 : 0.78);
@@ -52,6 +53,33 @@ export function createSchool(painted, view) {
       for (const p of f.pts) { p.x = hx * sx + (p.x - hx) * k; p.y = hy * sy + (p.y - hy) * k; }
       for (const key of ["len", "seg", "width", "base", "speed"]) f[key] *= k;
       f.wander.x *= sx; f.wander.y *= sy;
+      if (f.away) f.away = outside(f);
+    }
+  }
+
+  // a spot out of sight beyond the nearest edge, far enough to hide the tail too
+  function outside(f) {
+    const { x, y } = f.pts[0], { W, H } = view, far = f.len * 1.4;
+    const nearest = Math.min(x, W - x, y, H - y);
+    if (nearest === x) return { x: -far, y };
+    if (nearest === W - x) return { x: W + far, y };
+    if (nearest === y) return { x, y: -far };
+    return { x, y: H + far };
+  }
+
+  const seen = (f) => f.pts.some((p) => p.x > 0 && p.x < view.W && p.y > 0 && p.y < view.H);
+
+  // Calls a fish home. One that is already out of sight turns round there, to swim in head first.
+  function comeBack(f) {
+    f.away = null;
+    f.wanderT = 0;
+    if (seen(f)) return;
+    const head = f.pts[0];
+    f.heading = Math.atan2(view.H / 2 - head.y, view.W / 2 - head.x);
+    f.turnVel = 0;
+    for (let i = 1; i < N; i++) {
+      f.pts[i].x = head.x - Math.cos(f.heading) * f.seg * i;
+      f.pts[i].y = head.y - Math.sin(f.heading) * f.seg * i;
     }
   }
 
@@ -59,8 +87,12 @@ export function createSchool(painted, view) {
   function swim(dt, food, slow, onEat, hungry = false) {
     // koi tire gradually, and perk up quickly when there is food
     const target = hungry && !food.length ? LAZY : 1;
-    for (const f of fish) {
+    starved = target < 1 ? starved + dt : 0;
+    for (const [i, f] of fish.entries()) {
       f.energy += (target - f.energy) * Math.min(1, dt * (target < f.energy ? 0.5 : 2.5));
+      // after a long wait they leave one at a time, the smallest last
+      if (!starved) { if (f.away) comeBack(f); }
+      else if (!f.away && starved > LEAVE_AFTER + i * LEAVE_EVERY) f.away = outside(f);
       if (update(f, dt, view.W, view.H, fish, food, slow) && onEat) onEat();
     }
     separate(fish, dt);

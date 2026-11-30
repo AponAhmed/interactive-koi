@@ -25,6 +25,8 @@ export function update(f, dt, W, H, school, food, slow) {
     tx = head.x * 2 - f.flee.x; ty = head.y * 2 - f.flee.y;
   } else if (f.gulp) { // coast on while swallowing
     tx = head.x + Math.cos(f.heading) * f.len; ty = head.y + Math.sin(f.heading) * f.len;
+  } else if (f.away) { // off the screen, to look elsewhere
+    tx = f.away.x; ty = f.away.y;
   } else {
     f.wanderT -= dt;
     if (f.wanderT <= 0 || Math.hypot(f.wander.x - head.x, f.wander.y - head.y) < f.len * 0.3) {
@@ -64,9 +66,9 @@ export function update(f, dt, W, H, school, food, slow) {
       crowd = 0;
     }
   }
-  // turn back from the edges
-  const m = f.len * 0.3;
-  const over = Math.max(m - head.x, head.x - (W - m), m - head.y, head.y - (H - m), 0);
+  // turn back from the edges, unless it means to leave
+  const m = f.len * 0.3, leaving = !!f.away && !goal && !f.flee;
+  const over = leaving ? 0 : Math.max(m - head.x, head.x - (W - m), m - head.y, head.y - (H - m), 0);
   if (over > 0) {
     const c = Math.atan2(H / 2 - head.y, W / 2 - head.x);
     desired = wrap(desired + wrap(c - desired) * clamp(0.4 + over / m, 0, 1));
@@ -83,6 +85,8 @@ export function update(f, dt, W, H, school, food, slow) {
   const vigour = 0.5 + 0.5 * f.energy; // even a tired fish can still dart away or go for food
   const want = f.flee ? (f.base + f.len * 1.4 * (f.flee.t / f.flee.time)) * vigour
     : goal ? f.len * (0.2 + 0.9 * clamp(nd / (f.len * 1.1), 0, 1)) * (0.35 + 0.65 * facing)
+    : leaving ? (Math.hypot(tx - head.x, ty - head.y) < f.len * 0.3 ? 0 : f.base) // wait once out of sight
+    : over > f.len * 0.5 ? f.base * 2.4 // hurrying back from outside
     : f.base * f.energy * (f.gulp ? 0.55 : 1);
   f.speed += (want * brake * (slow ? 0.5 : 1) - f.speed) * Math.min(1, dt * (f.flee ? 9 : brake < 0.9 ? 3.5 : goal ? 2.5 : 0.8));
   const sf = f.speed / f.base;

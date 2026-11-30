@@ -18,7 +18,7 @@ export const COLOURS = [
   { id: "orange", hex: "#FF8A1F", from: 3, en: "orange", bn: "কমলা" },
   { id: "pink", hex: "#FF7EB3", from: 4, en: "pink", bn: "গোলাপি" },
   { id: "purple", hex: "#8E4EC6", from: 4, en: "purple", bn: "বেগুনি" },
-  { id: "white", hex: "#FFFFFF", from: 5, en: "white", bn: "সাদা" },
+  { id: "white", hex: "#ECEFF2", from: 5, en: "white", bn: "সাদা" },
   { id: "black", hex: "#1E1E24", from: 5, en: "black", bn: "কালো" },
   { id: "brown", hex: "#8B5A2B", from: 5, en: "brown", bn: "বাদামি" },
 ];

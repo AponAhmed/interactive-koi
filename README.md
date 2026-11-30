@@ -23,17 +23,22 @@ npm run preview  # serve the built files
 
 ## Learning game
 
-Feeding empties the food basket; a spoken question fills it again. It teaches colours, counting, animals,
+Feeding empties the glass food bottle; a spoken question fills it again. It teaches colours, counting, animals,
 fruits, shapes, big and small, body parts, English and Bangla letters, and numbers, for ages 2 to 5.
 The topics take turns; one of them is done in the pond itself ("Feed the koi three times").
 
+- **Hungry koi:** with the bottle empty they turn slow, and after about 20 seconds start swimming off
+  the screen. They come back when there is food. Timings are in `src/scripts/fish/constants.js`.
 - **Parents:** press and hold the gear button to choose age, language, topics, number of answers,
-  basket size and voice, to see what has been learned, or to switch the game off.
+  bottle size and voice, to see what has been learned, or to switch the game off.
 - **Letters:** edit [src/scripts/learn/alphabets.js](src/scripts/learn/alphabets.js). The language setting
   picks the alphabet.
 - **Words, animals and levels:** edit [src/scripts/learn/content.js](src/scripts/learn/content.js).
 - **Voice:** the device's own text-to-speech. A Bangla voice isn't installed on every device.
 - **Privacy:** settings and progress are saved on the device only.
+
+Artwork for animals, fruit and objects is [Microsoft Fluent Emoji](https://github.com/microsoft/fluentui-emoji)
+(3D style, MIT licence) in `public/art/`. Fish, flowers, leaves and food are painted by the app itself.
 
 ## Install as an app
 

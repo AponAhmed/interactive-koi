@@ -2,8 +2,8 @@
   --water: #0F4C53;    /* teal; the gradient and pebbles are painted by floor.js */
   --mist: #E9E6E6;
 
-  --sans: "Zen Kaku Gothic New", "Hiragino Sans", system-ui, sans-serif;
-  --basket: clamp(76px, 12vmin, 150px);
+  --sans: "Baloo Da 2", "Hind Siliguri", system-ui, sans-serif; /* rounded, with Bangla */
+  --bottle: clamp(68px, 11vmin, 136px); /* width of the food bottle */
   --gutter: clamp(12px, 3vmin, 64px);
   --btn: clamp(44px, 4.4vmin, 72px);  /* never smaller than a comfortable touch target */
 

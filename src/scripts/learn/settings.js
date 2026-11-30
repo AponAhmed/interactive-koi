@@ -3,18 +3,18 @@ import { store } from "../utils/store.js";
 // What a parent can choose. Saved on this device only.
 export const AGES = [2, 3, 4, 5];
 export const LANGUAGES = ["en", "bn", "both"];
-export const BASKETS = [6, 12, 18];
+export const BOTTLES = [6, 12, 18]; // pellets in a full food bottle
 export const CHOICES = [0, 2, 3, 4]; // 0: by age
 export const RATES = { slow: 0.7, normal: 0.9 };
 
-const DEFAULTS = { learning: true, age: 3, lang: "both", basket: 12, choices: 0, rate: "slow", off: [], voiceEn: "", voiceBn: "" };
+const DEFAULTS = { learning: true, age: 3, lang: "both", bottle: 12, choices: 0, rate: "slow", off: [], voiceEn: "", voiceBn: "" };
 
 // saved values are checked, so old or damaged data can't break the game
 const VALID = {
   learning: (v) => typeof v === "boolean",
   age: (v) => AGES.includes(v),
   lang: (v) => LANGUAGES.includes(v),
-  basket: (v) => BASKETS.includes(v),
+  bottle: (v) => BOTTLES.includes(v),
   choices: (v) => CHOICES.includes(v),
   rate: (v) => v in RATES,
   off: (v) => Array.isArray(v),
@@ -24,6 +24,7 @@ const VALID = {
 
 export function createSettings() {
   const saved = store.read("settings", {}) ?? {};
+  saved.bottle ??= saved.basket; // its name in earlier versions
   const values = Object.fromEntries(Object.entries(DEFAULTS)
     .map(([key, fallback]) => [key, VALID[key](saved[key]) ? saved[key] : fallback]));
   const listeners = [];
@@ -31,7 +32,7 @@ export function createSettings() {
     get learning() { return values.learning; },
     get age() { return values.age; },
     get lang() { return values.lang; },
-    get basket() { return values.basket; },
+    get bottle() { return values.bottle; },
     get choices() { return values.choices; },
     get rate() { return values.rate; },
     get off() { return values.off; },

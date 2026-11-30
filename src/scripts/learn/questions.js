@@ -121,7 +121,7 @@ const TOPIC_LIST = [
         prompt,
         shown: age >= 4 ? SAY.listenNumber() : prompt,
         // younger children get that many dots to look at
-        picture: age < 4 ? upTo(n).map(() => pictures.emoji("🔴")) : [],
+        picture: age < 4 ? upTo(n).map(pictures.bead) : [],
         reward: SAY.gotNumber(n),
         choices: [n, ...others].sort((a, b) => a - b).map((m) => ({
           correct: m === n, number: m, plain: true,
@@ -180,14 +180,20 @@ const TOPIC_LIST = [
     ask: ({ right }) => ({
       task: { times: right.data },
       prompt: SAY.feedTimes(right.data),
-      picture: upTo(right.data).map(() => pictures.emoji("🟤")),
-      choices: [{ start: true, html: pictures.emoji("👉"), label: { en: "Start", bn: "শুরু" } }],
+      picture: upTo(right.data).map(pictures.pellet),
+      choices: [{ start: true, html: pictures.play(), label: { en: "Start", bn: "শুরু" } }],
     }),
   },
 ];
 
+// the picture that stands for each topic
+const ICONS = {
+  colour: "🌈", count: "🌸", animal: "🐘", letter: "📚", shape: "🪁",
+  number: "🥁", fruit: "🥭", body: "👄", size: "🐻", feed: "🐟",
+};
+
 // in the order they take turns
-export const TOPICS = TOPIC_LIST.map(({ id, name }) => ({ id, name }));
+export const TOPICS = TOPIC_LIST.map(({ id, name }) => ({ id, name, icon: ICONS[id] }));
 const byId = Object.fromEntries(TOPIC_LIST.map((t) => [t.id, t]));
 
 // the items of a topic at this age; `scripts` says which alphabets, for letters

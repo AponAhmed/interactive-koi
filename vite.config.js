@@ -25,7 +25,7 @@ export default defineConfig({
       },
       workbox: {
         // saved on the first visit
-        globPatterns: ["**/*.{html,js,css,png}"],
+        globPatterns: ["**/*.{html,js,css,png,webp}"],
         cleanupOutdatedCaches: true,
         // the web font is saved the first time it is used
         runtimeCaching: [
