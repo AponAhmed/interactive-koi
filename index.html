@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Koi pond</title>
+  <meta name="description" content="A koi pond. Tap the water to feed the koi.">
+  <meta name="theme-color" content="#0F4C53">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/src/styles/main.css">
+</head>
+<body>
+  <div class="loader" id="loader" role="status">
+    <div class="loader-rings" aria-hidden="true"><span></span><span></span><span></span></div>
+    <p class="loader-text">Filling the pond <span id="loader-percent">0%</span></p>
+    <div class="loader-track" aria-hidden="true"><span id="loader-bar"></span></div>
+  </div>
+  <noscript><style>.loader { display: none; }</style></noscript>
+
+  <main class="pond" id="pond">
+    <canvas class="layer" id="floor-canvas" aria-hidden="true"></canvas>
+    <canvas class="layer layer-shadow" id="shadow-canvas" aria-hidden="true"></canvas>
+    <canvas class="layer" id="fish-canvas" aria-hidden="true"></canvas>
+    <canvas class="layer layer-light" id="light-canvas" aria-hidden="true"></canvas>
+    <canvas class="layer" id="surface-canvas" aria-hidden="true"></canvas>
+    <canvas class="layer" id="garden-canvas" aria-hidden="true"></canvas>
+
+    <div class="controls">
+      <button class="btn" id="sound" type="button" aria-pressed="true" aria-label="Sound" title="Turn sound off">
+        <!-- Lucide icons: volume-x, volume-2 -->
+        <svg class="icon icon-off" viewBox="0 0 24 24" aria-hidden="true"><path d="M11 4.702a.705.705 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298z"/><line x1="22" x2="16" y1="9" y2="15"/><line x1="16" x2="22" y1="9" y2="15"/></svg>
+        <svg class="icon icon-on" viewBox="0 0 24 24" aria-hidden="true"><path d="M11 4.702a.705.705 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298z"/><path d="M16 9a5 5 0 0 1 0 6"/><path d="M19.364 18.364a9 9 0 0 0 0-12.728"/></svg>
+      </button>
+      <button class="btn" id="fullscreen" type="button" aria-keyshortcuts="F" aria-label="Full screen" title="Full screen (F)" hidden>
+        <!-- Lucide icons: maximize, minimize -->
+        <svg class="icon icon-off" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3H5a2 2 0 0 0-2 2v3"/><path d="M21 8V5a2 2 0 0 0-2-2h-3"/><path d="M3 16v3a2 2 0 0 0 2 2h3"/><path d="M16 21h3a2 2 0 0 0 2-2v-3"/></svg>
+        <svg class="icon icon-on" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3v3a2 2 0 0 1-2 2H3"/><path d="M21 8h-3a2 2 0 0 1-2-2V3"/><path d="M3 16h3a2 2 0 0 1 2 2v3"/><path d="M16 21v-3a2 2 0 0 1 2-2h3"/></svg>
+      </button>
+    </div>
+
+    <p class="hint" id="hint">Tap the water to feed · tap a koi · drag the hyacinths</p>
+  </main>
+
+  <script type="module" src="/src/scripts/main.js"></script>
+</body>
+</html>

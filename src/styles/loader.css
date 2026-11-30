@@ -1,0 +1,45 @@
+/* ---------- Loading screen ---------- */
+.loader {
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 20px;
+  background: radial-gradient(circle, #1F7276, #0F4C53 55%, #05262C);
+  transition: opacity .6s var(--ease), visibility .6s;
+}
+.loader.is-done { opacity: 0; visibility: hidden; }
+/* rings spreading from a drop of water */
+.loader-rings { position: relative; width: 96px; height: 96px; }
+.loader-rings span {
+  position: absolute;
+  inset: 0;
+  border: 2px solid rgba(220, 245, 240, .75);
+  border-radius: 50%;
+  opacity: 0;
+  animation: spread 2.1s ease-out infinite;
+}
+.loader-rings span:nth-child(2) { animation-delay: .7s; }
+.loader-rings span:nth-child(3) { animation-delay: 1.4s; }
+@keyframes spread {
+  from { transform: scale(.1); opacity: 1; }
+  to { transform: scale(1); opacity: 0; }
+}
+.loader-text { font-size: 15px; font-variant-numeric: tabular-nums; }
+.loader-track { width: min(220px, 60vw); height: 3px; border-radius: 3px; overflow: hidden; background: rgba(255, 255, 255, .18); }
+.loader-track span {
+  display: block;
+  height: 100%;
+  background: #DCF5F0;
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform .25s var(--ease);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .loader-rings span { animation: none; }
+  .loader-rings span:nth-child(3) { opacity: .6; }
+}

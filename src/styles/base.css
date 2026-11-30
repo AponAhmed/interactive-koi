@@ -1,0 +1,26 @@
+:root {
+  --water: #0F4C53;    /* teal; the gradient and pebbles are painted by floor.js */
+  --mist: #E9E6E6;
+
+  --sans: "Zen Kaku Gothic New", "Hiragino Sans", system-ui, sans-serif;
+  --gutter: clamp(12px, 3vmin, 64px);
+  --btn: clamp(44px, 4.4vmin, 72px);  /* never smaller than a comfortable touch target */
+
+  --ease: cubic-bezier(.22, 1, .36, 1);
+  --fast: 160ms;
+  --slow: 480ms;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { height: 100%; }
+body {
+  background: var(--water);
+  color: var(--mist);
+  font-family: var(--sans);
+  font-size: 1rem;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+  overflow: hidden;
+}
+button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
+:focus-visible { outline: 2px solid var(--mist); outline-offset: 4px; border-radius: 4px; }

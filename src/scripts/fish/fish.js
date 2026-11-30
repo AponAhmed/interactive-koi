@@ -1,0 +1,26 @@
+import { rand, TAU } from "../utils/math.js";
+import { N, BODY, COLS, ROWS } from "./constants.js";
+
+export function makeFish(W, H, len, variety, sprite) {
+  const x = rand(W * 0.2, W * 0.8), y = rand(H * 0.2, H * 0.8), h = rand(-Math.PI, Math.PI);
+  // A painted sprite spans the whole spine (tail fin included); drawn fish add the tail separately.
+  const seg = (len * (sprite ? 1 : BODY)) / (N - 1);
+  const pts = [], rp = [];
+  for (let i = 0; i < N; i++) {
+    pts.push({ x: x - Math.cos(h) * seg * i, y: y - Math.sin(h) * seg * i });
+    rp.push({ x: 0, y: 0 });
+  }
+  return {
+    pts, rp, ang: new Float32Array(N), seg, len,
+    width: len * (sprite ? 0.075 : 0.1), heading: h, turnVel: 0,
+    base: len * (sprite ? 0.17 : 0.22), speed: len * 0.2,
+    phase: rand(0, TAU),
+    wander: { x, y }, wanderT: 0,
+    variety, patches: variety.patches(),
+    sprite, mesh: sprite ? new Float32Array((COLS + 1) * (ROWS + 1) * 2) : null,
+    look: null, mirror: false, girth: 1,
+    dodge: 0, chase: 0,  // passing side, and how long it has been after food
+    gulp: null, open: 0, // swallowing: time since the strike, and how far the mouth is open
+    flee: null,          // startled: where the scare came from, and time left
+  };
+}

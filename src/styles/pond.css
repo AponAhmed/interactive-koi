@@ -1,0 +1,16 @@
+/* ---------- Pond ---------- */
+.pond {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  cursor: crosshair;
+  touch-action: none; /* dragging a plant must not scroll or zoom */
+  user-select: none;
+  -webkit-user-select: none;
+  background: var(--water);
+}
+.layer { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.layer-shadow { opacity: .9; } /* soft because it is drawn at low resolution */
+
+/* ---------- Light on the water, drawn by scripts/background/light.js ---------- */
+.layer-light { mix-blend-mode: screen; }

@@ -1,0 +1,27 @@
+/* ---------- Hint ---------- */
+.hint {
+  position: absolute;
+  left: var(--gutter);
+  right: var(--gutter);
+  bottom: calc(var(--gutter) + env(safe-area-inset-bottom));
+  width: fit-content;
+  margin: 0 auto;
+  padding: .35em 1em;
+  border-radius: 1.2em;
+  background: rgba(0, 0, 0, .3);
+  text-align: center;
+  text-wrap: balance;
+  font-size: clamp(13px, 1.6vmin, 24px);
+  opacity: .9;
+  pointer-events: none;
+  transition: opacity var(--slow) var(--ease);
+}
+.hint.is-done { opacity: 0; }
+/* upright phones: below the buttons, clear of the leaves */
+@media (max-width: 720px) and (orientation: portrait) {
+  .hint { top: calc(var(--gutter) + var(--btn) + 12px + env(safe-area-inset-top)); bottom: auto; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hint { transition-duration: .01s; }
+}

@@ -1,0 +1,32 @@
+/* ---------- Controls, top right ---------- */
+.controls {
+  position: absolute;
+  top: calc(var(--gutter) + env(safe-area-inset-top));
+  right: calc(var(--gutter) + env(safe-area-inset-right));
+  display: flex;
+  gap: 10px;
+}
+.btn {
+  display: grid;
+  place-items: center;
+  width: var(--btn);
+  height: var(--btn);
+  border-radius: calc(var(--btn) * .23);
+  border: 1px solid rgba(255, 255, 255, .12);
+  background: rgba(0, 0, 0, .3);
+  transition: border-color var(--fast) var(--ease), background-color var(--fast) var(--ease);
+}
+.btn:hover { border-color: rgba(255, 255, 255, .24); background-color: rgba(0, 0, 0, .42); }
+.btn[hidden] { display: none; }
+.icon {
+  width: calc(var(--btn) * .45);
+  height: calc(var(--btn) * .45);
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+/* each button holds both icons; show the one matching its state */
+.icon-on, .btn[aria-pressed="true"] .icon-off, .btn.is-full .icon-off { display: none; }
+.btn[aria-pressed="true"] .icon-on, .btn.is-full .icon-on { display: block; }
