@@ -1,4 +1,5 @@
-# Koi pond
+# Interactive Koi
+An interactive koi pond in the browser: feed and scare the koi, drag the water hyacinths, and hear the water.
 
 ```sh
 npm install
