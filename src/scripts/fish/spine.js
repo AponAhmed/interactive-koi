@@ -1,5 +1,8 @@
 import { clamp, wrap } from "../utils/math.js";
-import { N } from "./constants.js";
+import { N, LEAP_TIME } from "./constants.js";
+
+// how high a leaping fish is: 0 in the water, 1 at the top of the jump
+export const height = (f) => (f.leap > 0 ? Math.sin((Math.PI * f.leap) / LEAP_TIME) : 0);
 
 export function widthAt(f, t) {
   const s = Math.sin(Math.PI * clamp((t + 0.12) / 1.16, 0, 1));

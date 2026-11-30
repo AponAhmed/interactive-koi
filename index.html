@@ -34,6 +34,10 @@
     <canvas class="layer" id="garden-canvas" aria-hidden="true"></canvas>
 
     <div class="controls">
+      <button class="btn hold" id="parent" type="button" aria-label="Parents: hold to open settings" title="Parents: hold to open">
+        <!-- Lucide icon: settings -->
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9.671 4.136a2.34 2.34 0 0 1 4.659 0 2.34 2.34 0 0 0 3.319 1.915 2.34 2.34 0 0 1 2.33 4.033 2.34 2.34 0 0 0 0 3.831 2.34 2.34 0 0 1-2.33 4.033 2.34 2.34 0 0 0-3.319 1.915 2.34 2.34 0 0 1-4.659 0 2.34 2.34 0 0 0-3.32-1.915 2.34 2.34 0 0 1-2.33-4.033 2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915"/><circle cx="12" cy="12" r="3"/></svg>
+      </button>
       <button class="btn" id="install" type="button" aria-label="Install app" title="Install app" hidden>
         <!-- Lucide icon: download -->
         <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3"/><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/></svg>
@@ -52,6 +56,72 @@
 
     <p class="hint" id="hint">Tap the water to feed · tap a koi · drag the hyacinths</p>
   </main>
+
+  <button class="basket" id="basket" type="button" hidden>
+    <svg viewBox="0 0 120 110" aria-hidden="true">
+      <path d="M22 50C22 8 98 8 98 50" fill="none" stroke="#8B5A2B" stroke-width="7" stroke-linecap="round"/>
+      <g class="basket-food"></g>
+      <path d="M10 52h100l-12 48a8 8 0 0 1-8 6H30a8 8 0 0 1-8-6Z" fill="#B97A37" stroke="#5A3314" stroke-width="3"/>
+      <path d="M18 68h84M22 84h76M40 56l4 46M60 56v46M80 56l-4 46" fill="none" stroke="#7A4A1E" stroke-width="3"/>
+      <rect x="6" y="48" width="108" height="11" rx="5" fill="#D79A53" stroke="#5A3314" stroke-width="3"/>
+    </svg>
+    <span class="basket-count" aria-hidden="true"></span>
+  </button>
+
+  <div class="overlay" id="quiz" role="dialog" aria-modal="true" aria-label="Question" hidden>
+    <div class="card">
+      <div class="card-bar">
+        <button class="btn quiz-replay" type="button" aria-label="Say the question again">
+          <!-- Lucide icon: volume-2 -->
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M11 4.702a.705.705 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298z"/><path d="M16 9a5 5 0 0 1 0 6"/><path d="M19.364 18.364a9 9 0 0 0 0-12.728"/></svg>
+        </button>
+        <button class="btn quiz-close" type="button" aria-label="Close">
+          <!-- Lucide icon: x -->
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+        </button>
+      </div>
+      <p class="quiz-prompt" aria-live="polite"></p>
+      <div class="quiz-picture"></div>
+      <div class="quiz-choices"></div>
+    </div>
+  </div>
+
+  <p class="tip" id="parent-tip" role="status" hidden>Parents: press and hold</p>
+
+  <div class="overlay" id="parent-panel" role="dialog" aria-modal="true" aria-label="Settings for parents" hidden>
+    <div class="card panel">
+      <div class="card-bar">
+        <h2>For parents</h2>
+        <button class="btn panel-close" type="button" aria-label="Close"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button>
+      </div>
+      <form>
+        <label class="switch"><input type="checkbox" name="learning"> Learning game (food basket and questions)</label>
+        <fieldset>
+          <legend>Child's age</legend>
+          <div class="options">
+            <label><input type="radio" name="age" value="2"><span>2</span></label>
+            <label><input type="radio" name="age" value="3"><span>3</span></label>
+            <label><input type="radio" name="age" value="4"><span>4</span></label>
+            <label><input type="radio" name="age" value="5"><span>5</span></label>
+          </div>
+        </fieldset>
+        <fieldset>
+          <legend>Language</legend>
+          <div class="options">
+            <label><input type="radio" name="lang" value="en"><span>English</span></label>
+            <label><input type="radio" name="lang" value="bn"><span lang="bn">বাংলা</span></label>
+            <label><input type="radio" name="lang" value="both"><span>Both</span></label>
+          </div>
+        </fieldset>
+      </form>
+      <p class="note" data-voice-note hidden>This device has no Bangla voice, so Bangla is shown on screen and questions are spoken in English only. You can add one in the device's text-to-speech settings.</p>
+      <p class="note">Questions answered: <span data-solved>0</span>. Everything stays on this device.</p>
+      <div class="panel-foot">
+        <button class="text-button" type="button" data-test-voice>Test voice</button>
+        <button class="text-button" type="button" data-reset>Reset progress</button>
+      </div>
+    </div>
+  </div>
 
   <aside class="install" id="install-card" aria-label="Install app" hidden>
     <p id="install-text">Install the koi pond as an app?</p>

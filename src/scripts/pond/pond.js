@@ -10,14 +10,14 @@ import { createSpeedWatcher } from "./quality.js";
 import { clamp } from "../utils/math.js";
 import { pondScale } from "../utils/scale.js";
 import { reducedMotion } from "../utils/motion.js";
+import { pixelRatio } from "../utils/resolution.js";
 
-const MAX_DPR = 1.5;        // sharper than this costs a lot and is hard to see on moving things
-const LOW_DPR = 0.8;
 const FRAME_MS = 1000 / 60; // don't draw faster than this on 120 Hz+ screens
 const GARDEN_STEP = 1 / 30; // plants move slowly, so 30 redraws a second is plenty
 
 // Canvas stack, bottom to top: shadows (low resolution), fish, surface (pellets, ripples), plants.
-export async function createPond({ fishCanvas, shadowCanvas, surfaceCanvas, gardenCanvas, sprites = [], onEat, onBump, onProgress }) {
+// How sharp they are drawn depends on the screen: see utils/resolution.js.
+export async function createPond({ fishCanvas, shadowCanvas, surfaceCanvas, gardenCanvas, sprites = [], onEat, onBump, onProgress, isHungry = () => false }) {
   const images = sprites.length ? await loadSprites(sprites, onProgress) : [];
   const sctx = surfaceCanvas.getContext("2d");
   const gctx = gardenCanvas.getContext("2d");
@@ -37,7 +37,7 @@ export async function createPond({ fishCanvas, shadowCanvas, surfaceCanvas, gard
   function resize() {
     const r = surfaceCanvas.getBoundingClientRect();
     const prevW = view.W, prevH = view.H;
-    const W = r.width, H = r.height, dpr = Math.min(low ? LOW_DPR : MAX_DPR, window.devicePixelRatio || 1);
+    const W = r.width, H = r.height, dpr = pixelRatio(W, H, low);
     const unit = pondScale(W, H);
     Object.assign(view, { W, H, dpr, unit, small: clamp(unit, 0.7, 2) });
     for (const c of [surfaceCanvas, gardenCanvas]) { c.width = Math.round(W * dpr); c.height = Math.round(H * dpr); }
@@ -57,12 +57,12 @@ export async function createPond({ fishCanvas, shadowCanvas, surfaceCanvas, gard
   });
 
   // drop food at this point
-  function feed(x, y) {
+  function feed(x, y, pellets) {
     garden.push(x, y);
     ripples.add(x, y, 120, 1);
     ripples.add(x, y, 90, 0.7, 0.25);
     ripples.add(x, y, 62, 0.5, 0.5);
-    food.scatter(x, y);
+    food.scatter(x, y, pellets);
   }
 
   // tapping a koi sends it darting off
@@ -71,6 +71,13 @@ export async function createPond({ fishCanvas, shadowCanvas, surfaceCanvas, gard
     if (!hit) return false;
     if (!reducedMotion.matches) { bubbles.burst(x, y, hit.width * 2); bubbles.burst(x, y, hit.width * 3); }
     return true;
+  }
+
+  // a right answer: two koi leap for joy
+  function celebrate() {
+    school.leap(2);
+    if (reducedMotion.matches) return;
+    for (const f of school.fish) bubbles.burst(f.pts[0].x, f.pts[0].y, f.width * 2);
   }
 
   function frame(now) {
@@ -82,7 +89,7 @@ export async function createPond({ fishCanvas, shadowCanvas, surfaceCanvas, gard
     const slow = reducedMotion.matches;
     const { W, H } = view;
 
-    school.swim(dt, food.list, slow, onEat);
+    school.swim(dt, food.list, slow, onEat, isHungry());
     food.update(dt, school.fish, slow);
     bubbles.update(dt);
     ripples.update(dt);
@@ -120,7 +127,7 @@ export async function createPond({ fishCanvas, shadowCanvas, surfaceCanvas, gard
   raf = requestAnimationFrame(frame);
 
   return {
-    feed, scare,
+    feed, scare, celebrate,
     grab: (x, y) => garden.grab(x, y),
     drag: (plant, x, y) => garden.move(plant, x, y),
     release: (plant) => garden.release(plant),

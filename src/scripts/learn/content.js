@@ -1,0 +1,107 @@
+// Everything the lessons teach and say, in English (en) and Bangla (bn).
+// To change a word, or add a colour or animal, edit this file only.
+
+// What each age gets: how many answers to choose from, and how high to count.
+export const LEVELS = {
+  2: { choices: 2, countTo: 3 },
+  3: { choices: 3, countTo: 5 },
+  4: { choices: 3, countTo: 7 },
+  5: { choices: 4, countTo: 10 },
+};
+
+// `from` is the youngest age that meets the colour.
+export const COLOURS = [
+  { id: "red", hex: "#E5322D", from: 2, en: "red", bn: "লাল" },
+  { id: "yellow", hex: "#FFD21F", from: 2, en: "yellow", bn: "হলুদ" },
+  { id: "blue", hex: "#2368E8", from: 2, en: "blue", bn: "নীল" },
+  { id: "green", hex: "#2FA84F", from: 2, en: "green", bn: "সবুজ" },
+  { id: "orange", hex: "#FF8A1F", from: 3, en: "orange", bn: "কমলা" },
+  { id: "pink", hex: "#FF7EB3", from: 4, en: "pink", bn: "গোলাপি" },
+  { id: "purple", hex: "#8E4EC6", from: 4, en: "purple", bn: "বেগুনি" },
+  { id: "white", hex: "#FFFFFF", from: 5, en: "white", bn: "সাদা" },
+  { id: "black", hex: "#1E1E24", from: 5, en: "black", bn: "কালো" },
+  { id: "brown", hex: "#8B5A2B", from: 5, en: "brown", bn: "বাদামি" },
+];
+
+// Things to count.
+export const THINGS = [
+  { id: "flower", en: ["flower", "flowers"], bn: "ফুল" },
+  { id: "fish", en: ["fish", "fish"], bn: "মাছ" },
+  { id: "leaf", en: ["leaf", "leaves"], bn: "পাতা" },
+];
+
+// `sound` is what the animal says; it is added to the praise when there is one.
+export const ANIMALS = [
+  { id: "dog", picture: "🐶", from: 2, en: "dog", bn: "কুকুর", sound: { en: "Woof woof!", bn: "ঘেউ ঘেউ!" } },
+  { id: "cat", picture: "🐱", from: 2, en: "cat", bn: "বিড়াল", sound: { en: "Meow!", bn: "মিউ মিউ!" } },
+  { id: "cow", picture: "🐮", from: 2, en: "cow", bn: "গরু", sound: { en: "Moo!", bn: "হাম্বা!" } },
+  { id: "duck", picture: "🦆", from: 2, en: "duck", bn: "হাঁস", sound: { en: "Quack quack!", bn: "প্যাঁক প্যাঁক!" } },
+  { id: "fish", picture: "🐟", from: 3, en: "fish", bn: "মাছ" },
+  { id: "bird", picture: "🐦", from: 3, en: "bird", bn: "পাখি", sound: { en: "Tweet tweet!", bn: "কিচিরমিচির!" } },
+  { id: "rabbit", picture: "🐰", from: 3, en: "rabbit", bn: "খরগোশ" },
+  { id: "elephant", picture: "🐘", from: 3, en: "elephant", bn: "হাতি" },
+  { id: "lion", picture: "🦁", from: 4, en: "lion", bn: "সিংহ", sound: { en: "Roar!", bn: "গরররর!" } },
+  { id: "monkey", picture: "🐵", from: 4, en: "monkey", bn: "বানর" },
+  { id: "frog", picture: "🐸", from: 4, en: "frog", bn: "ব্যাঙ", sound: { en: "Ribbit!", bn: "ঘ্যাঙর ঘ্যাঙ!" } },
+  { id: "horse", picture: "🐴", from: 4, en: "horse", bn: "ঘোড়া" },
+  { id: "tiger", picture: "🐯", from: 5, en: "tiger", bn: "বাঘ", sound: { en: "Grr!", bn: "হালুম!" } },
+  { id: "goat", picture: "🐐", from: 5, en: "goat", bn: "ছাগল", sound: { en: "Baa!", bn: "ম্যা ম্যা!" } },
+  { id: "turtle", picture: "🐢", from: 5, en: "turtle", bn: "কচ্ছপ" },
+  { id: "butterfly", picture: "🦋", from: 5, en: "butterfly", bn: "প্রজাপতি" },
+];
+
+// Body parts, touched on a drawing of a child. `view` says whether the face or the whole
+// body is shown; every part in that view can be touched, whatever the age.
+export const BODY_PARTS = [
+  { id: "eyes", view: "face", from: 2, en: "eyes", bn: "চোখ", many: true },
+  { id: "nose", view: "face", from: 2, en: "nose", bn: "নাক" },
+  { id: "mouth", view: "face", from: 2, en: "mouth", bn: "মুখ" },
+  { id: "ears", view: "face", from: 3, en: "ears", bn: "কান", many: true },
+  { id: "hair", view: "face", from: 3, en: "hair", bn: "চুল" },
+  { id: "hands", view: "body", from: 2, en: "hands", bn: "হাত", many: true },
+  { id: "feet", view: "body", from: 2, en: "feet", bn: "পায়ের পাতা", many: true },
+  { id: "head", view: "body", from: 3, en: "head", bn: "মাথা" },
+  { id: "tummy", view: "body", from: 3, en: "tummy", bn: "পেট" },
+  { id: "arms", view: "body", from: 4, en: "arms", bn: "বাহু", many: true },
+  { id: "legs", view: "body", from: 4, en: "legs", bn: "পা", many: true },
+  { id: "knees", view: "body", from: 5, en: "knees", bn: "হাঁটু", many: true },
+];
+
+// index = number
+export const NUMBERS = {
+  en: ["zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten"],
+  bn: ["শূন্য", "একটা", "দুটো", "তিনটা", "চারটা", "পাঁচটা", "ছয়টা", "সাতটা", "আটটা", "নয়টা", "দশটা"],
+  bnDigits: ["০", "১", "২", "৩", "৪", "৫", "৬", "৭", "৮", "৯", "১০"],
+};
+
+const capital = (word) => word[0].toUpperCase() + word.slice(1);
+const a = (word) => (/^[aeiou]/.test(word) ? "an " : "a ") + word;
+// "Those are the ears." / "That is the nose."
+const these = (p) => (p.many ? "Those are the " : "That is the ") + p.en + ".";
+
+export const SAY = {
+  findColour: (c) => ({ en: `Tap the ${c.en} fish.`, bn: `${c.bn} মাছটা ছোঁও।` }),
+  gotColour: (c) => ({ en: `Great job! That is ${c.en}.`, bn: `খুব ভালো! এটা ${c.bn}।` }),
+  notColour: (c) => ({ en: `That is ${c.en}. Try again.`, bn: `এটা ${c.bn}। আবার চেষ্টা করো।` }),
+
+  howMany: (t) => ({ en: `How many ${t.en[1]}?`, bn: `কয়টা ${t.bn}?` }),
+  gotCount: (n, t) => ({
+    en: `Great job! ${capital(NUMBERS.en[n])} ${t.en[n === 1 ? 0 : 1]}.`,
+    bn: `খুব ভালো! ${NUMBERS.bn[n]} ${t.bn}।`,
+  }),
+  notCount: () => ({ en: "Count again.", bn: "আবার গুনে দেখো।" }),
+
+  findAnimal: (x) => ({ en: `Where is the ${x.en}?`, bn: `${x.bn} কোথায়?` }),
+  gotAnimal: (x) => ({
+    en: `Great job! That is ${a(x.en)}. ${x.sound?.en ?? ""}`.trim(),
+    bn: `খুব ভালো! এটা ${x.bn}। ${x.sound?.bn ?? ""}`.trim(),
+  }),
+  notAnimal: (x) => ({ en: `That is the ${x.en}. Try again.`, bn: `এটা ${x.bn}। আবার চেষ্টা করো।` }),
+
+  touch: (p) => ({ en: `Touch the ${p.en}.`, bn: `${p.bn} ছোঁও।` }),
+  gotPart: (p) => ({ en: `Great job! ${these(p)}`, bn: `খুব ভালো! এটা ${p.bn}।` }),
+  notPart: (p) => ({ en: `${these(p)} Try again.`, bn: `এটা ${p.bn}। আবার চেষ্টা করো।` }),
+
+  foodLeft: (n) => ({ en: `${n} food left.`, bn: `আর ${NUMBERS.bnDigits[n] ?? n}টা খাবার আছে।` }),
+  hello: () => ({ en: "Hello! Let us learn.", bn: "হ্যালো! চলো শিখি।" }),
+};

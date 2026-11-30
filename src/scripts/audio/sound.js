@@ -90,6 +90,16 @@ export const sound = {
     tone(190, 65, 0.25, 0.3);
     for (let i = 0; i < 3; i++) tone(rand(500, 800), rand(1000, 1500), 0.06, 0.07, 0.15 + i * 0.08);
   },
+  // a right answer: a rising chime
+  cheer() {
+    if (!ready()) return;
+    [523, 659, 784, 1047].forEach((f, i) => tone(f, f * 1.01, 0.3, 0.18, i * 0.11));
+  },
+  // not that one: a gentle low note
+  oops() {
+    if (!ready()) return;
+    tone(300, 240, 0.22, 0.14);
+  },
   // lifting a plant
   pick() {
     if (!ready()) return;

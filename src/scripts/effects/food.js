@@ -12,9 +12,9 @@ export function createFood(view, bubbles) {
   let list = [];
 
   // one tap scatters a handful of pellets
-  function scatter(x, y) {
+  function scatter(x, y, count = PER_TAP) {
     const small = view.small;
-    for (let i = 0; i < PER_TAP; i++) {
+    for (let i = 0; i < count; i++) {
       const a = rand(0, TAU), d = rand(4, 30) * small, v = rand(8, 28) * small;
       list.push({
         x: x + Math.cos(a) * d, y: y + Math.sin(a) * d,

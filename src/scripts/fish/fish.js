@@ -21,6 +21,8 @@ export function makeFish(W, H, len, variety, sprite) {
     look: null, mirror: false, girth: 1,
     dodge: 0, chase: 0,  // passing side, and how long it has been after food
     gulp: null, open: 0, // swallowing: time since the strike, and how far the mouth is open
+    energy: 1,           // 1 lively, lower when there is nothing to eat
     flee: null,          // startled: where the scare came from, and time left
+    leap: null,          // jumping: seconds since take-off (negative while waiting)
   };
 }

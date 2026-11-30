@@ -9,7 +9,9 @@ void main(){ vec2 p = (aPos + uOffset) / uRes * 2.0 - 1.0; gl_Position = vec4(p.
 const FS = `precision mediump float;
 uniform sampler2D uTex; uniform float uShadow; uniform vec4 uColor; varying vec2 vUv;
 uniform vec3 uPatch; uniform float uPatchMix; uniform vec3 uTint;
-void main(){ vec4 t = texture2D(uTex, vUv, uShadow * 1.5); // shadows read a blurrier mip level
+void main(){
+  float bias = uShadow > 0.5 ? 0.0 : -0.4; // a slightly sharper mip level for the fish
+  vec4 t = texture2D(uTex, vUv, bias);
 if (uShadow > 0.5) { float a = t.a * uColor.a; gl_FragColor = vec4(uColor.rgb * a, a); return; }
 if (t.a < 0.001) { gl_FragColor = t; return; }
 vec3 c = t.rgb / t.a;
@@ -66,17 +68,19 @@ export function createGL(canvas, sprites) {
   gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint16Array(idx), gl.STATIC_DRAW);
 
   gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true);
-  const textures = sprites.map((s) => {
+  const upload = (image) => {
     const t = gl.createTexture();
     gl.bindTexture(gl.TEXTURE_2D, t);
-    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, s.canvas);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, image);
     gl.generateMipmap(gl.TEXTURE_2D);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
     return t;
-  });
+  };
+  const textures = sprites.map((s) => upload(s.canvas));
+  const shadows = sprites.map((s) => upload(s.shadow)); // already blurred
   if (gl.getError() !== gl.NO_ERROR) return null;
 
   return {
@@ -87,7 +91,7 @@ export function createGL(canvas, sprites) {
       gl.uniform2f(L.uRes, W, H);
     },
     draw(f, ox, oy, shadow) {
-      gl.bindTexture(gl.TEXTURE_2D, textures[f.sprite.index]);
+      gl.bindTexture(gl.TEXTURE_2D, (shadow ? shadows : textures)[f.sprite.index]);
       gl.uniform1i(L.uTex, 0);
       gl.uniform2f(L.uOffset, ox, oy);
       gl.uniform1f(L.uShadow, shadow ? 1 : 0);

@@ -10,7 +10,7 @@ export function initFloor(canvas) {
 
   function paint() {
     const W = canvas.clientWidth, H = canvas.clientHeight;
-    const dpr = Math.min(2, window.devicePixelRatio || 1);
+    const dpr = Math.min(2.5, window.devicePixelRatio || 1);
     canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr);
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     const reach = Math.hypot(W, H);

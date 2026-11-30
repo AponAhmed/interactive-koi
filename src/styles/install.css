@@ -19,6 +19,9 @@
   background: rgba(3, 30, 34, .88);
   font-size: clamp(14px, 1.7vmin, 24px);
 }
+@media (max-width: 720px) {
+  .install { bottom: calc(var(--gutter) + var(--basket) + 12px + env(safe-area-inset-bottom)); }
+}
 .install[hidden] { display: none; }
 .install-actions { display: flex; gap: 8px; }
 .install button {

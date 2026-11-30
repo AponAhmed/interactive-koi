@@ -11,7 +11,7 @@ export function sprite(w, h, dpr, paint) {
     return c;
   };
   // a blurred shadow needs very few pixels
-  const low = 0.35;
+  const low = 0.5;
   const art = sheet(dpr), shadow = sheet(low);
   const actx = art.getContext("2d");
   actx.scale(dpr, dpr);

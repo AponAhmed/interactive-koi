@@ -3,6 +3,7 @@
   --mist: #E9E6E6;
 
   --sans: "Zen Kaku Gothic New", "Hiragino Sans", system-ui, sans-serif;
+  --basket: clamp(76px, 12vmin, 150px);
   --gutter: clamp(12px, 3vmin, 64px);
   --btn: clamp(44px, 4.4vmin, 72px);  /* never smaller than a comfortable touch target */
 

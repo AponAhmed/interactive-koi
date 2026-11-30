@@ -1,8 +1,9 @@
 import { createGL } from "./webgl.js";
 import { meshPositions } from "./mesh.js";
 import { drawFish, drawShadow } from "./canvas2d.js";
+import { height } from "../spine.js";
 
-export const SHADOW_RES = 0.2; // shadows are drawn small and stretched, which also softens them
+const DRAWN_SHADOW_RES = 0.2; // drawn koi: a tiny canvas, stretched, is what softens their shadows
 
 // With sprites + WebGL the koi and their shadows are painted textures;
 // otherwise they are drawn in 2D, the koi themselves on the surface layer.
@@ -25,8 +26,10 @@ export function createFishRenderer({ fishCanvas, shadowCanvas, surface, sprites 
 
   function resize(W, H, dpr) {
     fishCanvas.width = Math.round(W * dpr); fishCanvas.height = Math.round(H * dpr);
-    shadowCanvas.width = Math.round(W * SHADOW_RES); shadowCanvas.height = Math.round(H * SHADOW_RES);
-    if (sctx) sctx.setTransform(SHADOW_RES, 0, 0, SHADOW_RES, 0, 0);
+    // painted shadows are blurred already, so they only need enough pixels to look smooth
+    const res = useGL ? Math.max(0.35, Math.min(0.75, dpr * 0.35)) : DRAWN_SHADOW_RES;
+    shadowCanvas.width = Math.round(W * res); shadowCanvas.height = Math.round(H * res);
+    if (sctx) sctx.setTransform(res, 0, 0, res, 0, 0);
   }
 
   // the WebGL layers; `order` is the school from smallest to biggest
@@ -34,7 +37,10 @@ export function createFishRenderer({ fishCanvas, shadowCanvas, surface, sprites 
     if (useGL) {
       for (const f of school) meshPositions(f);
       glShadow.begin(W, H);
-      for (const f of school) glShadow.draw(f, f.len * 0.05, f.len * 0.08, true);
+      for (const f of school) {
+        const far = 1 + height(f) * 2.5;
+        glShadow.draw(f, f.len * 0.05 * far, f.len * 0.08 * far, true);
+      }
       glFish.begin(W, H);
       for (const f of order) glFish.draw(f, 0, 0, false);
     } else if (sctx) {

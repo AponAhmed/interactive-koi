@@ -4,6 +4,7 @@ import { LOOKS } from "./looks.js";
 import { update } from "./behaviour.js";
 import { separate, touches } from "./contact.js";
 import { clamp } from "../utils/math.js";
+import { LEAP_TIME, LAZY } from "./constants.js";
 
 // The group of koi. `painted` is the list of loaded sprites (empty when koi are drawn in code);
 // `view` holds the current screen size and scale.
@@ -55,11 +56,20 @@ export function createSchool(painted, view) {
   }
 
   // swim one step; calls onEat for each pellet struck
-  function swim(dt, food, slow, onEat) {
+  function swim(dt, food, slow, onEat, hungry = false) {
+    // koi tire gradually, and perk up quickly when there is food
+    const target = hungry && !food.length ? LAZY : 1;
     for (const f of fish) {
+      f.energy += (target - f.energy) * Math.min(1, dt * (target < f.energy ? 0.5 : 2.5));
       if (update(f, dt, view.W, view.H, fish, food, slow) && onEat) onEat();
     }
     separate(fish, dt);
+    for (const f of fish) if (f.leap !== null && (f.leap += dt) >= LEAP_TIME) f.leap = null;
+  }
+
+  // up to `count` koi jump, one just after another
+  function leap(count) {
+    [...fish].sort(() => Math.random() - 0.5).slice(0, count).forEach((f, i) => { f.leap = -i * 0.25; });
   }
 
   // the fish drawn on top at this point, if any
@@ -86,6 +96,6 @@ export function createSchool(painted, view) {
     get fish() { return fish; },
     // first call fills the pond, later ones refit it to a new screen size
     resize(prevW, prevH) { if (!fish.length) populate(); else refit(prevW, prevH); },
-    swim, fishAt, scare,
+    swim, fishAt, scare, leap,
   };
 }

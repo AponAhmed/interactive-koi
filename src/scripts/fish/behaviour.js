@@ -80,12 +80,13 @@ export function update(f, dt, W, H, school, food, slow) {
 
   const facing = (1 + Math.cos(diff)) / 2;
   // rush in from far away, then ease up to take the pellet gently
-  const want = f.flee ? f.base + f.len * 1.4 * (f.flee.t / f.flee.time)
+  const vigour = 0.5 + 0.5 * f.energy; // even a tired fish can still dart away or go for food
+  const want = f.flee ? (f.base + f.len * 1.4 * (f.flee.t / f.flee.time)) * vigour
     : goal ? f.len * (0.2 + 0.9 * clamp(nd / (f.len * 1.1), 0, 1)) * (0.35 + 0.65 * facing)
-    : f.base * (f.gulp ? 0.55 : 1);
+    : f.base * f.energy * (f.gulp ? 0.55 : 1);
   f.speed += (want * brake * (slow ? 0.5 : 1) - f.speed) * Math.min(1, dt * (f.flee ? 9 : brake < 0.9 ? 3.5 : goal ? 2.5 : 0.8));
   const sf = f.speed / f.base;
-  f.phase += dt * (2.2 + sf * 1.8);
+  f.phase += dt * (2.2 + sf * 1.8) * vigour; // the tail beats slower too
 
   head.x += Math.cos(f.heading) * f.speed * dt;
   head.y += Math.sin(f.heading) * f.speed * dt;

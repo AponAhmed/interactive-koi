@@ -1,6 +1,6 @@
-// A press on a hyacinth drags it, on a koi scares it, anywhere else drops food.
+// A press on a hyacinth drags it, on a koi scares it, anywhere else counts as open water.
 // `getPond` returns the pond once it is ready.
-export function initInput({ element: pondEl, hint, sound, getPond }) {
+export function initInput({ element: pondEl, hint, sound, getPond, onWater }) {
   const held = new Map(); // pointer id -> the plant it is dragging
   const spot = (e) => {
     const r = pondEl.getBoundingClientRect();
@@ -22,8 +22,7 @@ export function initInput({ element: pondEl, hint, sound, getPond }) {
     } else if (pond.scare(x, y)) {
       sound.flee();
     } else {
-      pond.feed(x, y);
-      sound.drop();
+      onWater(x, y);
     }
   });
   pondEl.addEventListener("pointermove", (e) => {

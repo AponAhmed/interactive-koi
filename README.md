@@ -21,6 +21,16 @@ npm run preview  # serve the built files
 
 `koi-pond.html` is a standalone reference page and is not part of the build.
 
+## Learning game
+
+Feeding empties the food basket; a spoken question fills it again. It teaches colours, counting, animals
+and body parts in English and Bangla, for ages 2 to 5. The topics take turns.
+
+- **Parents:** press and hold the gear button to choose age and language, or to switch the game off.
+- **Words, animals and levels:** edit [src/scripts/learn/content.js](src/scripts/learn/content.js).
+- **Voice:** the device's own text-to-speech. A Bangla voice isn't installed on every device.
+- **Privacy:** settings and progress are saved on the device only.
+
 ## Install as an app
 
 The built site is a Progressive Web App: the page offers to install it (a card on the first visit and

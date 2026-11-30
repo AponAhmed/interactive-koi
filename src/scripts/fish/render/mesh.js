@@ -1,6 +1,6 @@
 import { smooth } from "../../utils/math.js";
 import { COLS, ROWS } from "../constants.js";
-import { at } from "../spine.js";
+import { at, height } from "../spine.js";
 
 // Painted sprites are a texture bent along the spine. Image rules: head pointing right,
 // transparent background, body centreline at the vertical middle, cropped from tail tip to nose.
@@ -22,5 +22,12 @@ export function meshPositions(f) {
       out[i] = s.x + s.nx * off + tx * along;
       out[i + 1] = s.y + s.ny * off + ty * along;
     }
+  }
+  const lift = height(f);
+  if (!lift) return;
+  const mid = at(f, 0.5), grow = 1 + lift * 0.35;
+  for (let i = 0; i < out.length; i += 2) {
+    out[i] = mid.x + (out[i] - mid.x) * grow;
+    out[i + 1] = mid.y + (out[i + 1] - mid.y) * grow;
   }
 }
