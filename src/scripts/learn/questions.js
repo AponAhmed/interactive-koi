@@ -1,5 +1,6 @@
 import { LEVELS, COLOURS, THINGS, ANIMALS, BODY_PARTS, NUMBERS, SAY } from "./content.js";
 import { figure } from "./figure.js";
+import { ENGLISH, BANGLA, LETTERS_BY_AGE } from "./alphabets.js";
 import * as pictures from "./pictures.js";
 import { rand, pick } from "../utils/math.js";
 
@@ -103,14 +104,81 @@ function bodyQuestion(level, age, choose) {
   };
 }
 
-const TOPICS = { colour: colourQuestion, count: countQuestion, animal: animalQuestion, body: bodyQuestion };
+// "A is for apple. Find A": the answers are letters of one alphabet.
+function letterQuestion(level, age, choose, languages) {
+  const script = pick(languages); // with both languages on, either alphabet
+  const known = (script === "en" ? ENGLISH : BANGLA).slice(0, LETTERS_BY_AGE[script][age])
+    .map(([letter, word, picture, sound, inside]) => ({ script, letter, word, picture, sound, inside }));
+  const right = choose(known.map((l) => ({ key: `letter:${script}:${l.letter}`, entry: l })));
+  const others = shuffle(known.filter((l) => l !== right.entry)).slice(0, level.choices - 1);
+  const prompt = SAY.findLetter(right.entry);
+  return {
+    key: right.key,
+    topic: "letter",
+    languages: [script],
+    prompt,
+    // from age 4 the letter isn't written in the question, so it must be heard
+    shown: age >= 4 ? SAY.listenLetter(right.entry) : prompt,
+    picture: [pictures.emoji(right.entry.picture)],
+    reward: SAY.gotLetter(right.entry),
+    choices: shuffle([right.entry, ...others]).map((l) => ({
+      correct: l === right.entry,
+      html: pictures.letter(l.letter, script),
+      label: { en: script === "en" ? l.letter : l.sound, bn: l.letter },
+      miss: SAY.notLetter(l),
+    })),
+  };
+}
+
+// "Find number five": the answers are numerals, without dots to count.
+function numberQuestion(level, age, choose) {
+  const numbers = Array.from({ length: level.countTo }, (_, i) => i + 1);
+  const right = choose(numbers.map((n) => ({ key: "number:" + n, n })));
+  const others = shuffle(numbers.filter((n) => n !== right.n)).slice(0, level.choices - 1);
+  const prompt = SAY.findNumber(right.n);
+  return {
+    key: right.key,
+    topic: "number",
+    prompt,
+    shown: age >= 4 ? SAY.listenNumber() : prompt,
+    // younger children get that many dots to look at
+    picture: age < 4 ? Array.from({ length: right.n }, () => pictures.emoji("🔴")) : [],
+    reward: SAY.gotNumber(right.n),
+    choices: [right.n, ...others].sort((a, b) => a - b).map((n) => ({
+      correct: n === right.n,
+      number: n,
+      plain: true,
+      label: { en: NUMBERS.en[n], bn: NUMBERS.bnName[n] },
+      miss: SAY.notNumber(n),
+    })),
+  };
+}
+
+// "Feed the koi three times": done in the pond, counting each handful aloud.
+function feedQuestion(level, age, choose) {
+  const numbers = Array.from({ length: level.countTo }, (_, i) => i + 1);
+  const right = choose(numbers.map((n) => ({ key: "feed:" + n, n })));
+  return {
+    key: right.key,
+    topic: "feed",
+    task: { times: right.n },
+    prompt: SAY.feedTimes(right.n),
+    picture: Array.from({ length: right.n }, () => pictures.emoji("🟤")),
+    choices: [{ start: true, html: pictures.emoji("👉"), label: { en: "Start", bn: "শুরু" } }],
+  };
+}
+
+const TOPICS = {
+  colour: colourQuestion, count: countQuestion, animal: animalQuestion, body: bodyQuestion,
+  letter: letterQuestion, number: numberQuestion, feed: feedQuestion,
+};
 const ORDER = Object.keys(TOPICS);
 
 // Topics take turns. Items that were missed come up more often, and the last one isn't repeated.
-export function makeQuestion({ age, last, weightOf }) {
+export function makeQuestion({ age, last, weightOf, languages = ["en", "bn"] }) {
   const level = LEVELS[age];
   const before = ORDER.indexOf(last?.split(":")[0]);
   const topic = before < 0 ? pick(ORDER) : ORDER[(before + 1) % ORDER.length];
   const choose = (items) => weighted(items.filter((i) => i.key !== last), (i) => weightOf(i.key));
-  return TOPICS[topic](level, age, choose);
+  return TOPICS[topic](level, age, choose, languages);
 }

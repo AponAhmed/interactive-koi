@@ -84,6 +84,9 @@
 .choice[aria-disabled="true"] { cursor: default; }
 .emoji { font-family: "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif; font-size: clamp(58px, 13vmin, 92px); line-height: 1.15; }
 
+.letter { font-size: clamp(56px, 12vmin, 88px); font-weight: 700; line-height: 1.15; }
+.quiz-picture .emoji { font-size: clamp(40px, 9vmin, 70px); }
+
 /* the drawing of a child, whose parts are touched to answer */
 .figure { display: block; width: 100%; height: min(58vh, 500px); border-radius: 22px; background: #F6F1E4; touch-action: manipulation; }
 .spot { cursor: pointer; outline: none; }
@@ -128,6 +131,29 @@
 .note { margin-top: 12px; font-size: 14px; opacity: .8; }
 .note[hidden] { display: none; }
 
+/* ---------- A task to do in the pond ---------- */
+.task {
+  position: fixed;
+  z-index: 3;
+  top: calc(var(--gutter) + var(--btn) + 12px + env(safe-area-inset-top));
+  left: var(--gutter);
+  right: var(--gutter);
+  width: fit-content;
+  margin: 0 auto;
+  padding: 10px 20px;
+  border-radius: 22px;
+  border: 3px solid #FFD21F;
+  background: rgba(3, 30, 34, .9);
+  text-align: center;
+  font-size: clamp(18px, 3.4vmin, 30px);
+  pointer-events: none; /* taps go through to the water */
+}
+.task[hidden] { display: none; }
+.task-prompt span { display: block; }
+.task-count { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 8px; }
+.task-count i { width: 22px; height: 22px; border-radius: 50%; border: 3px solid #FFD21F; }
+.task-count i.is-done { background: #FFD21F; animation: bounce .5s var(--ease); }
+
 /* the gear fills while it is held */
 .hold { position: relative; overflow: hidden; touch-action: none; -webkit-touch-callout: none; user-select: none; -webkit-user-select: none; }
 .hold::before { content: ""; position: absolute; inset: 0; background: rgba(255, 255, 255, .35); transform: scaleY(0); transform-origin: bottom; }
@@ -146,5 +172,5 @@
 .tip[hidden] { display: none; }
 
 @media (prefers-reduced-motion: reduce) {
-  .basket.is-empty, .basket.is-filled, .choice.is-wrong, .choice.is-hint, .choice.is-right, .spot.is-hint > * { animation: none; }
+  .basket.is-empty, .basket.is-filled, .choice.is-wrong, .choice.is-hint, .choice.is-right, .spot.is-hint > *, .task-count i.is-done { animation: none; }
 }

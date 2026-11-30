@@ -9,12 +9,14 @@ export function createQuiz({ root, settings, speech, sound }) {
   const picture = root.querySelector(".quiz-picture");
   const choices = root.querySelector(".quiz-choices");
   const replay = root.querySelector(".quiz-replay");
-  let question = null, onDone = null, misses = 0, solved = false, timer = 0;
+  let question = null, onDone = null, onTask = null, misses = 0, solved = false, timer = 0;
   let answers = []; // the element for each choice, in the same order
 
-  const speak = (words) => speech.say(words, settings.languages);
+  // letter questions are in their own alphabet's language, whatever the setting
+  const languages = () => question.languages ?? settings.languages;
+  const speak = (words) => speech.say(words, languages());
 
-  const names = (choice) => settings.languages.map((l) => choice.label[l]).join(", ");
+  const names = (choice) => languages().map((l) => choice.label[l]).join(", ");
 
   // a card to press: a picture, or a number
   function card(choice) {
@@ -23,7 +25,7 @@ export function createQuiz({ root, settings, speech, sound }) {
     button.className = "choice";
     button.setAttribute("aria-label", names(choice));
     const digits = settings.languages.map((l) => (l === "bn" ? NUMBERS.bnDigits[choice.number] : choice.number)).join(" · ");
-    button.innerHTML = choice.number ? pictures.number(choice.number, digits) : choice.html;
+    button.innerHTML = choice.number ? pictures.number(choice.number, digits, !choice.plain) : choice.html;
     button.addEventListener("click", () => answer(choice, button));
     return button;
   }
@@ -40,7 +42,10 @@ export function createQuiz({ root, settings, speech, sound }) {
   }
 
   function render() {
-    prompt.innerHTML = settings.languages.map((l) => `<span lang="${l}">${question.prompt[l]}</span>`).join("");
+    // "listen and find" only works if it can be heard; otherwise write the whole question
+    const heard = languages().some((l) => speech.hears(l));
+    const words = (heard && question.shown) || question.prompt;
+    prompt.innerHTML = languages().map((l) => `<span lang="${l}">${words[l]}</span>`).join("");
     picture.innerHTML = question.picture.join("");
     picture.hidden = !question.picture.length;
     if (question.figure) {
@@ -54,6 +59,13 @@ export function createQuiz({ root, settings, speech, sound }) {
 
   function answer(choice, element) {
     if (solved || element.getAttribute("aria-disabled") === "true") return;
+    if (choice.start) { // a task to do in the pond: close the card and begin
+      solved = true;
+      const begin = onTask, task = question;
+      close();
+      begin(task);
+      return;
+    }
     if (choice.correct) {
       solved = true;
       element.classList.add("is-right");
@@ -93,9 +105,10 @@ export function createQuiz({ root, settings, speech, sound }) {
   return {
     get isOpen() { return !root.hidden; },
     // shows `next`; an unfinished question comes back as it was, so it can't be skipped
-    open(next, done) {
+    open(next, done, task) {
       if (!question || solved) { question = next(); misses = 0; solved = false; render(); }
       onDone = done;
+      onTask = task;
       root.classList.remove("is-solved");
       root.hidden = false;
       (choices.querySelector("button:not([aria-disabled])") ?? replay).focus({ preventScroll: true });

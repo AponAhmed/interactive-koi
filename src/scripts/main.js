@@ -33,7 +33,7 @@ $("sound").addEventListener("click", () => { if (!sound.on) speech.stop(); });
 window.addEventListener("pointerup", () => speech.unlock(), { once: true });
 
 const lessons = createLessons({
-  basketButton: $("basket"), quizRoot: $("quiz"), settings, speech, sound,
+  basketButton: $("basket"), quizRoot: $("quiz"), taskBanner: $("task"), settings, speech, sound,
   onSolved: () => pond?.celebrate(),
 });
 initParentPanel({

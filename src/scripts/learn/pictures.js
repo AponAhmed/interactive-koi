@@ -26,8 +26,11 @@ export const thing = (id) => THINGS[id]();
 // the device's own emoji: colourful and familiar, with nothing to download
 export const emoji = (character) => `<span class="emoji" aria-hidden="true">${character}</span>`;
 
-// a number card: the numeral, with that many dots for a child who can't read it yet
-export function number(n, digits) {
-  const dots = Array.from({ length: n }, () => "<i></i>").join("");
-  return `<span class="numeral">${digits}</span><span class="dots" aria-hidden="true">${dots}</span>`;
+// a letter card
+export const letter = (character, lang) => `<span class="letter" lang="${lang}">${character}</span>`;
+
+// a number card: the numeral, usually with that many dots for a child who can't read it yet
+export function number(n, digits, withDots = true) {
+  const dots = withDots ? `<span class="dots" aria-hidden="true">${"<i></i>".repeat(n)}</span>` : "";
+  return `<span class="numeral">${digits}</span>${dots}`;
 }

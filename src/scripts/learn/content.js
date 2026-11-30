@@ -72,7 +72,14 @@ export const NUMBERS = {
   en: ["zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten"],
   bn: ["শূন্য", "একটা", "দুটো", "তিনটা", "চারটা", "পাঁচটা", "ছয়টা", "সাতটা", "আটটা", "নয়টা", "দশটা"],
   bnDigits: ["০", "১", "২", "৩", "৪", "৫", "৬", "৭", "৮", "৯", "১০"],
+  bnName: ["শূন্য", "এক", "দুই", "তিন", "চার", "পাঁচ", "ছয়", "সাত", "আট", "নয়", "দশ"],
+  bnTimes: ["", "একবার", "দুইবার", "তিনবার", "চারবার", "পাঁচবার", "ছয়বার", "সাতবার", "আটবার", "নয়বার", "দশবার"],
 };
+
+// "three times" / "one time"
+const times = (n) => `${NUMBERS.en[n]} ${n === 1 ? "time" : "times"}`;
+// how a Bangla letter and its word are introduced
+const banglaWord = (l) => (l.inside ? `${l.word} শব্দে ${l.letter}` : `${l.letter}-তে ${l.word}`);
 
 const capital = (word) => word[0].toUpperCase() + word.slice(1);
 const a = (word) => (/^[aeiou]/.test(word) ? "an " : "a ") + word;
@@ -101,6 +108,33 @@ export const SAY = {
   touch: (p) => ({ en: `Touch the ${p.en}.`, bn: `${p.bn} ছোঁও।` }),
   gotPart: (p) => ({ en: `Great job! ${these(p)}`, bn: `খুব ভালো! এটা ${p.bn}।` }),
   notPart: (p) => ({ en: `${these(p)} Try again.`, bn: `এটা ${p.bn}। আবার চেষ্টা করো।` }),
+
+  // English letters are spoken in English, Bangla letters in Bangla. The English text of a
+  // Bangla question is only used when the device has no Bangla voice.
+  findLetter: (l) => (l.script === "en"
+    ? { en: `${l.letter} is for ${l.word}. Find ${l.letter}.`, bn: `${l.letter} খুঁজে বের করো।` }
+    : { en: `Find the Bangla letter "${l.sound}".`, bn: `${banglaWord(l)}। ${l.letter} খুঁজে বের করো।` }),
+  listenLetter: (l) => (l.script === "en"
+    ? { en: "Listen, and find the letter.", bn: "শোনো, অক্ষরটা খুঁজে বের করো।" }
+    : { en: "Listen, and find the letter.", bn: "শোনো, বর্ণটা খুঁজে বের করো।" }),
+  gotLetter: (l) => (l.script === "en"
+    ? { en: `Great job! ${l.letter} is for ${l.word}.`, bn: `খুব ভালো! এটা ${l.letter}।` }
+    : { en: `Great job! That is "${l.sound}".`, bn: `খুব ভালো! ${banglaWord(l)}।` }),
+  notLetter: (l) => (l.script === "en"
+    ? { en: `That is ${l.letter}. Try again.`, bn: `এটা ${l.letter}। আবার চেষ্টা করো।` }
+    : { en: `That is "${l.sound}". Try again.`, bn: `এটা ${l.letter}। আবার চেষ্টা করো।` }),
+
+  findNumber: (n) => ({ en: `Find number ${NUMBERS.en[n]}.`, bn: `${NUMBERS.bnName[n]} সংখ্যাটা খুঁজে বের করো।` }),
+  listenNumber: () => ({ en: "Listen, and find the number.", bn: "শোনো, সংখ্যাটা খুঁজে বের করো।" }),
+  gotNumber: (n) => ({ en: `Great job! That is ${NUMBERS.en[n]}.`, bn: `খুব ভালো! এটা ${NUMBERS.bnName[n]}।` }),
+  notNumber: (n) => ({ en: `That is ${NUMBERS.en[n]}. Try again.`, bn: `এটা ${NUMBERS.bnName[n]}। আবার চেষ্টা করো।` }),
+
+  feedTimes: (n) => ({ en: `Feed the koi ${times(n)}.`, bn: `মাছকে ${NUMBERS.bnTimes[n]} খাবার দাও।` }),
+  counted: (n) => ({ en: `${capital(NUMBERS.en[n])}!`, bn: `${NUMBERS.bnName[n]}!` }),
+  fedAll: (n) => ({
+    en: `${capital(NUMBERS.en[n])}! Great job! You fed them ${times(n)}.`,
+    bn: `${NUMBERS.bnName[n]}! খুব ভালো! তুমি ${NUMBERS.bnTimes[n]} খাবার দিয়েছ।`,
+  }),
 
   foodLeft: (n) => ({ en: `${n} food left.`, bn: `আর ${NUMBERS.bnDigits[n] ?? n}টা খাবার আছে।` }),
   hello: () => ({ en: "Hello! Let us learn.", bn: "হ্যালো! চলো শিখি।" }),

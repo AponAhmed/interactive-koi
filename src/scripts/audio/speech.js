@@ -25,6 +25,8 @@ export function createSpeech({ enabled }) {
 
   return {
     has,
+    // true when words in this language will actually be heard
+    hears: (lang) => enabled() && has(lang),
     stop() { synth?.cancel(); },
     // iPhones only allow speech that was first started by a tap
     unlock() {
