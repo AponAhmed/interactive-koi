@@ -23,7 +23,8 @@ npm run preview  # serve the built files
 
 ## Install as an app
 
-The built site is a Progressive Web App: browsers offer to install it, and after the first visit it
+The built site is a Progressive Web App: the page offers to install it (a card on the first visit and
+a button in the top corner; on iPhone and iPad it explains the steps), and after the first visit it
 opens without a connection. The service worker only runs in the built site (`npm run build`, then
 `npm run preview`), not in `npm run dev`. A new deployment replaces the old one automatically.
 

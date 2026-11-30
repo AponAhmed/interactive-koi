@@ -5,6 +5,7 @@ import { sound } from "./audio/sound.js";
 import { initSoundButton, initFullscreenButton } from "./ui/controls.js";
 import { createLoader } from "./ui/loader.js";
 import { initInput } from "./ui/input.js";
+import { initInstall } from "./ui/install.js";
 import { KOI } from "./koi.js";
 
 const $ = (id) => document.getElementById(id);
@@ -13,6 +14,10 @@ initFloor($("floor-canvas"));
 initLight($("light-canvas"));
 initSoundButton($("sound"), sound);
 initFullscreenButton($("fullscreen"));
+initInstall({
+  button: $("install"), card: $("install-card"), text: $("install-text"),
+  accept: $("install-yes"), dismiss: $("install-no"),
+});
 
 const loader = createLoader({ loader: $("loader"), bar: $("loader-bar"), percent: $("loader-percent") });
 
