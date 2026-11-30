@@ -2,29 +2,39 @@
 // Which voices exist, Bangla especially, depends on the device.
 const TAGS = { en: ["en-US", "en-GB", "en-IN"], bn: ["bn-BD", "bn-IN"] };
 
-export function createSpeech({ enabled }) {
+// options() gives the chosen speed and voice names: { rate, voices: { en, bn } }
+export function createSpeech({ enabled, options = () => ({}) }) {
   const synth = window.speechSynthesis;
   let voices = [], primed = false;
-  const load = () => { voices = synth.getVoices(); };
+  const listeners = [];
+  const load = () => {
+    voices = synth.getVoices();
+    for (const tell of listeners) tell();
+  };
   if (synth) {
     load();
     synth.addEventListener?.("voiceschanged", load);
   }
 
   const normal = (tag) => tag.replace("_", "-").toLowerCase();
-  // the best installed voice: preferred accents first, then any voice in the language
+  const inLanguage = (lang) => voices.filter((v) => normal(v.lang).startsWith(lang));
+  // the chosen voice, or else the best installed one: preferred accents first
   function voiceFor(lang) {
+    const chosen = inLanguage(lang).find((v) => v.name === options().voices?.[lang]);
+    if (chosen) return chosen;
     for (const tag of TAGS[lang]) {
       const found = voices.find((v) => normal(v.lang) === tag.toLowerCase());
       if (found) return found;
     }
-    return voices.find((v) => normal(v.lang).startsWith(lang));
+    return inLanguage(lang)[0];
   }
   // false only when the device has listed its voices and none fits
   const has = (lang) => !!synth && (!voices.length || !!voiceFor(lang));
 
   return {
     has,
+    voices: inLanguage,
+    onVoices(listener) { listeners.push(listener); },
     // true when words in this language will actually be heard
     hears: (lang) => enabled() && has(lang),
     stop() { synth?.cancel(); },
@@ -46,7 +56,7 @@ export function createSpeech({ enabled }) {
         const voice = voiceFor(lang);
         if (voice) line.voice = voice;
         line.lang = voice?.lang ?? TAGS[lang][0];
-        line.rate = 0.85; // a little slow and bright, for small ears
+        line.rate = options().rate ?? 0.85; // a little slow and bright, for small ears
         line.pitch = 1.15;
         synth.speak(line);
       }

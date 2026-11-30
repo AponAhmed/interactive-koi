@@ -3,20 +3,40 @@ import { store } from "../utils/store.js";
 // What a parent can choose. Saved on this device only.
 export const AGES = [2, 3, 4, 5];
 export const LANGUAGES = ["en", "bn", "both"];
-const DEFAULTS = { learning: true, age: 3, lang: "both" };
+export const BASKETS = [6, 12, 18];
+export const CHOICES = [0, 2, 3, 4]; // 0: by age
+export const RATES = { slow: 0.7, normal: 0.9 };
+
+const DEFAULTS = { learning: true, age: 3, lang: "both", basket: 12, choices: 0, rate: "slow", off: [], voiceEn: "", voiceBn: "" };
+
+// saved values are checked, so old or damaged data can't break the game
+const VALID = {
+  learning: (v) => typeof v === "boolean",
+  age: (v) => AGES.includes(v),
+  lang: (v) => LANGUAGES.includes(v),
+  basket: (v) => BASKETS.includes(v),
+  choices: (v) => CHOICES.includes(v),
+  rate: (v) => v in RATES,
+  off: (v) => Array.isArray(v),
+  voiceEn: (v) => typeof v === "string",
+  voiceBn: (v) => typeof v === "string",
+};
 
 export function createSettings() {
-  const saved = { ...DEFAULTS, ...store.read("settings", {}) };
-  const values = {
-    learning: saved.learning !== false,
-    age: AGES.includes(saved.age) ? saved.age : DEFAULTS.age,
-    lang: LANGUAGES.includes(saved.lang) ? saved.lang : DEFAULTS.lang,
-  };
+  const saved = store.read("settings", {}) ?? {};
+  const values = Object.fromEntries(Object.entries(DEFAULTS)
+    .map(([key, fallback]) => [key, VALID[key](saved[key]) ? saved[key] : fallback]));
   const listeners = [];
   return {
     get learning() { return values.learning; },
     get age() { return values.age; },
     get lang() { return values.lang; },
+    get basket() { return values.basket; },
+    get choices() { return values.choices; },
+    get rate() { return values.rate; },
+    get off() { return values.off; },
+    get voiceEn() { return values.voiceEn; },
+    get voiceBn() { return values.voiceBn; },
     // the languages to show and speak, in order
     get languages() { return values.lang === "both" ? ["en", "bn"] : [values.lang]; },
     set(key, value) {

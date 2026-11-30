@@ -24,10 +24,11 @@ npm run preview  # serve the built files
 ## Learning game
 
 Feeding empties the food basket; a spoken question fills it again. It teaches colours, counting, animals,
-body parts, English and Bangla letters, and numbers, for ages 2 to 5. The topics take turns; one of
-them is done in the pond itself ("Feed the koi three times").
+fruits, shapes, big and small, body parts, English and Bangla letters, and numbers, for ages 2 to 5.
+The topics take turns; one of them is done in the pond itself ("Feed the koi three times").
 
-- **Parents:** press and hold the gear button to choose age and language, or to switch the game off.
+- **Parents:** press and hold the gear button to choose age, language, topics, number of answers,
+  basket size and voice, to see what has been learned, or to switch the game off.
 - **Letters:** edit [src/scripts/learn/alphabets.js](src/scripts/learn/alphabets.js). The language setting
   picks the alphabet.
 - **Words, animals and levels:** edit [src/scripts/learn/content.js](src/scripts/learn/content.js).

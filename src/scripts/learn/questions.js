@@ -1,7 +1,8 @@
-import { LEVELS, COLOURS, THINGS, ANIMALS, BODY_PARTS, NUMBERS, SAY } from "./content.js";
-import { figure } from "./figure.js";
+// One entry per topic: which items a child of a given age works on, and how to ask about one.
+import { LEVELS, COLOURS, THINGS, ANIMALS, BODY_PARTS, SHAPES, FRUITS, SIZES, NUMBERS, SAY } from "./content.js";
 import { ENGLISH, BANGLA, LETTERS_BY_AGE } from "./alphabets.js";
 import * as pictures from "./pictures.js";
+import { figure } from "./figure.js";
 import { rand, pick } from "../utils/math.js";
 
 // A new random order (the list itself is left alone).
@@ -20,165 +21,199 @@ export function weighted(items, weight) {
   return items.find((item) => (left -= weight(item)) < 0) ?? items[items.length - 1];
 }
 
-// "Tap the red fish": the answers are fish of different colours.
-function colourQuestion(level, age, choose) {
-  const known = COLOURS.filter((c) => c.from <= age);
-  const right = choose(known.map((c) => ({ key: "colour:" + c.id, colour: c })));
-  const others = shuffle(known.filter((c) => c !== right.colour)).slice(0, level.choices - 1);
-  return {
-    key: right.key,
-    topic: "colour",
-    prompt: SAY.findColour(right.colour),
-    picture: [],
-    reward: SAY.gotColour(right.colour),
-    choices: shuffle([right.colour, ...others]).map((c) => ({
-      correct: c === right.colour,
-      html: pictures.fish(c.hex),
-      label: { en: c.en + " fish", bn: c.bn + " মাছ" },
-      miss: SAY.notColour(c),
-    })),
-  };
-}
+const upTo = (n) => Array.from({ length: n }, (_, i) => i + 1);
+// the items of a list that this age has reached
+const reached = (list, age, topic) => list.filter((x) => x.from <= age).map((x) => ({ key: `${topic}:${x.id}`, name: x.en, data: x }));
+const numbered = (age, topic) => upTo(LEVELS[age].countTo).map((n) => ({ key: `${topic}:${n}`, name: String(n), data: n }));
 
-// "How many flowers?": the answers are number cards.
-function countQuestion(level, age, choose) {
-  const counts = Array.from({ length: level.countTo }, (_, i) => i + 1);
-  const right = choose(counts.map((n) => ({ key: "count:" + n, n })));
-  const item = pick(THINGS);
-  // wrong answers close to the right one make the child really count
-  const others = shuffle(counts.filter((n) => n !== right.n))
-    .sort((a, b) => (Math.abs(a - right.n) > 2) - (Math.abs(b - right.n) > 2))
-    .slice(0, level.choices - 1);
+// The common kind of question: the right item among a few others, shown as pictures.
+function pickOne({ right, items, level, prompt, reward, card }) {
+  const others = shuffle(items.filter((i) => i.key !== right.key)).slice(0, level.choices - 1);
   return {
-    key: right.key,
-    topic: "count",
-    prompt: SAY.howMany(item),
-    picture: Array.from({ length: right.n }, () => pictures.thing(item.id)),
-    reward: SAY.gotCount(right.n, item),
-    choices: [right.n, ...others].sort((a, b) => a - b).map((n) => ({
-      correct: n === right.n,
-      number: n,
-      label: { en: NUMBERS.en[n], bn: NUMBERS.bn[n] },
-      miss: SAY.notCount(),
-    })),
-  };
-}
-
-// "Where is the duck?": the answers are animals.
-function animalQuestion(level, age, choose) {
-  const known = ANIMALS.filter((x) => x.from <= age);
-  const right = choose(known.map((x) => ({ key: "animal:" + x.id, animal: x })));
-  const others = shuffle(known.filter((x) => x !== right.animal)).slice(0, level.choices - 1);
-  return {
-    key: right.key,
-    topic: "animal",
-    prompt: SAY.findAnimal(right.animal),
-    picture: [],
-    reward: SAY.gotAnimal(right.animal),
-    choices: shuffle([right.animal, ...others]).map((x) => ({
-      correct: x === right.animal,
-      html: pictures.emoji(x.picture),
-      label: { en: x.en, bn: x.bn },
-      miss: SAY.notAnimal(x),
-    })),
-  };
-}
-
-// "Touch the nose": the answers are places on a drawing of a child.
-function bodyQuestion(level, age, choose) {
-  const right = choose(BODY_PARTS.filter((p) => p.from <= age).map((p) => ({ key: "body:" + p.id, part: p })));
-  const view = right.part.view;
-  return {
-    key: right.key,
-    topic: "body",
-    prompt: SAY.touch(right.part),
-    picture: [],
-    figure: figure(view),
-    reward: SAY.gotPart(right.part),
-    choices: BODY_PARTS.filter((p) => p.view === view).map((p) => ({
-      correct: p === right.part,
-      part: p.id,
-      label: { en: p.en, bn: p.bn },
-      miss: SAY.notPart(p),
-    })),
-  };
-}
-
-// "A is for apple. Find A": the answers are letters of one alphabet.
-function letterQuestion(level, age, choose, languages) {
-  const script = pick(languages); // with both languages on, either alphabet
-  const known = (script === "en" ? ENGLISH : BANGLA).slice(0, LETTERS_BY_AGE[script][age])
-    .map(([letter, word, picture, sound, inside]) => ({ script, letter, word, picture, sound, inside }));
-  const right = choose(known.map((l) => ({ key: `letter:${script}:${l.letter}`, entry: l })));
-  const others = shuffle(known.filter((l) => l !== right.entry)).slice(0, level.choices - 1);
-  const prompt = SAY.findLetter(right.entry);
-  return {
-    key: right.key,
-    topic: "letter",
-    languages: [script],
     prompt,
-    // from age 4 the letter isn't written in the question, so it must be heard
-    shown: age >= 4 ? SAY.listenLetter(right.entry) : prompt,
-    picture: [pictures.emoji(right.entry.picture)],
-    reward: SAY.gotLetter(right.entry),
-    choices: shuffle([right.entry, ...others]).map((l) => ({
-      correct: l === right.entry,
-      html: pictures.letter(l.letter, script),
-      label: { en: script === "en" ? l.letter : l.sound, bn: l.letter },
-      miss: SAY.notLetter(l),
-    })),
+    picture: [],
+    reward,
+    choices: shuffle([right, ...others]).map((i) => ({ correct: i.key === right.key, ...card(i.data) })),
   };
 }
 
-// "Find number five": the answers are numerals, without dots to count.
-function numberQuestion(level, age, choose) {
-  const numbers = Array.from({ length: level.countTo }, (_, i) => i + 1);
-  const right = choose(numbers.map((n) => ({ key: "number:" + n, n })));
-  const others = shuffle(numbers.filter((n) => n !== right.n)).slice(0, level.choices - 1);
-  const prompt = SAY.findNumber(right.n);
-  return {
-    key: right.key,
-    topic: "number",
-    prompt,
-    shown: age >= 4 ? SAY.listenNumber() : prompt,
-    // younger children get that many dots to look at
-    picture: age < 4 ? Array.from({ length: right.n }, () => pictures.emoji("🔴")) : [],
-    reward: SAY.gotNumber(right.n),
-    choices: [right.n, ...others].sort((a, b) => a - b).map((n) => ({
-      correct: n === right.n,
-      number: n,
-      plain: true,
-      label: { en: NUMBERS.en[n], bn: NUMBERS.bnName[n] },
-      miss: SAY.notNumber(n),
-    })),
-  };
-}
+const TOPIC_LIST = [
+  { // "Tap the red fish"
+    id: "colour", name: "Colours",
+    items: (age) => reached(COLOURS, age, "colour"),
+    ask: ({ right, items, level }) => pickOne({
+      right, items, level, prompt: SAY.findColour(right.data), reward: SAY.gotColour(right.data),
+      card: (c) => ({ html: pictures.fish(c.hex), label: { en: c.en + " fish", bn: c.bn + " মাছ" }, miss: SAY.notColour(c) }),
+    }),
+  },
+  { // "How many flowers?"
+    id: "count", name: "Counting",
+    items: (age) => numbered(age, "count"),
+    ask: ({ right, items, level }) => {
+      const n = right.data, thing = pick(THINGS);
+      // wrong answers close to the right one make the child really count
+      const others = shuffle(items.map((i) => i.data).filter((m) => m !== n))
+        .sort((a, b) => (Math.abs(a - n) > 2) - (Math.abs(b - n) > 2))
+        .slice(0, level.choices - 1);
+      return {
+        prompt: SAY.howMany(thing),
+        picture: upTo(n).map(() => pictures.thing(thing.id)),
+        reward: SAY.gotCount(n, thing),
+        choices: [n, ...others].sort((a, b) => a - b).map((m) => ({
+          correct: m === n, number: m, label: { en: NUMBERS.en[m], bn: NUMBERS.bn[m] }, miss: SAY.notCount(),
+        })),
+      };
+    },
+  },
+  { // "Where is the duck?"
+    id: "animal", name: "Animals",
+    items: (age) => reached(ANIMALS, age, "animal"),
+    ask: ({ right, items, level }) => pickOne({
+      right, items, level, prompt: SAY.findThing(right.data), reward: SAY.gotAnimal(right.data),
+      card: (x) => ({ html: pictures.emoji(x.picture), label: { en: x.en, bn: x.bn }, miss: SAY.notThing(x) }),
+    }),
+  },
+  { // "A is for apple. Find A": letters of one alphabet
+    id: "letter", name: "Letters",
+    items: (age, scripts) => scripts.flatMap((script) =>
+      (script === "en" ? ENGLISH : BANGLA).slice(0, LETTERS_BY_AGE[script][age])
+        .map(([letter, word, picture, sound, inside]) => ({
+          key: `letter:${script}:${letter}`, name: letter, data: { script, letter, word, picture, sound, inside },
+        }))),
+    ask: ({ right, items, level, age }) => {
+      const l = right.data;
+      const question = pickOne({
+        right, level, items: items.filter((i) => i.data.script === l.script),
+        prompt: SAY.findLetter(l), reward: SAY.gotLetter(l),
+        card: (x) => ({
+          html: pictures.letter(x.letter, x.script),
+          label: { en: x.script === "en" ? x.letter : x.sound, bn: x.letter },
+          miss: SAY.notLetter(x),
+        }),
+      });
+      return {
+        ...question,
+        languages: [l.script],
+        // from age 4 the letter isn't written in the question, so it must be heard
+        shown: age >= 4 ? SAY.listenLetter(l) : question.prompt,
+        picture: [pictures.emoji(l.picture)],
+      };
+    },
+  },
+  { // "Find the circle"
+    id: "shape", name: "Shapes",
+    items: (age) => reached(SHAPES, age, "shape"),
+    ask: ({ right, items, level }) => {
+      const colour = pick(["#2368E8", "#E5322D", "#2FA84F", "#8E4EC6"]); // one colour: only the shape differs
+      return pickOne({
+        right, items, level, prompt: SAY.findShape(right.data), reward: SAY.gotThing(right.data),
+        card: (x) => ({ html: pictures.shape(x.id, colour), label: { en: x.en, bn: x.bn }, miss: SAY.notThing(x) }),
+      });
+    },
+  },
+  { // "Find number five"
+    id: "number", name: "Numbers",
+    items: (age) => numbered(age, "number"),
+    ask: ({ right, items, level, age }) => {
+      const n = right.data, prompt = SAY.findNumber(n);
+      const others = shuffle(items.map((i) => i.data).filter((m) => m !== n)).slice(0, level.choices - 1);
+      return {
+        prompt,
+        shown: age >= 4 ? SAY.listenNumber() : prompt,
+        // younger children get that many dots to look at
+        picture: age < 4 ? upTo(n).map(() => pictures.emoji("🔴")) : [],
+        reward: SAY.gotNumber(n),
+        choices: [n, ...others].sort((a, b) => a - b).map((m) => ({
+          correct: m === n, number: m, plain: true,
+          label: { en: NUMBERS.en[m], bn: NUMBERS.bnName[m] }, miss: SAY.notNumber(m),
+        })),
+      };
+    },
+  },
+  { // "Where is the mango?"
+    id: "fruit", name: "Fruits",
+    items: (age) => reached(FRUITS, age, "fruit"),
+    ask: ({ right, items, level }) => pickOne({
+      right, items, level, prompt: SAY.findThing(right.data), reward: SAY.gotThing(right.data),
+      card: (x) => ({ html: pictures.emoji(x.picture), label: { en: x.en, bn: x.bn }, miss: SAY.notThing(x) }),
+    }),
+  },
+  { // "Touch the nose": places on a drawing of a child
+    id: "body", name: "Body parts",
+    items: (age) => reached(BODY_PARTS, age, "body"),
+    ask: ({ right }) => {
+      const part = right.data;
+      return {
+        prompt: SAY.touch(part),
+        picture: [],
+        figure: figure(part.view),
+        reward: SAY.gotPart(part),
+        choices: BODY_PARTS.filter((p) => p.view === part.view).map((p) => ({
+          correct: p === part, part: p.id, label: { en: p.en, bn: p.bn }, miss: SAY.notPart(p),
+        })),
+      };
+    },
+  },
+  { // "Which one is big?": the same picture in different sizes
+    id: "size", name: "Big and small",
+    items: () => ["big", "small"].map((id) => ({ key: "size:" + id, name: id, data: id })),
+    ask: ({ right, level, age }) => {
+      const three = age >= 4 && level.choices > 2; // with three sizes, ask for "the biggest"
+      const sizes = three ? ["big", "middle", "small"] : ["big", "small"];
+      const { picture } = pick([...ANIMALS, ...FRUITS]);
+      return {
+        prompt: SAY.whichSize(right.data, three),
+        picture: [],
+        reward: SAY.gotSize(right.data, three),
+        choices: shuffle(sizes).map((size) => ({
+          correct: size === right.data,
+          html: pictures.sized(picture, SIZES[size].scale),
+          label: { en: SIZES[size].en, bn: SIZES[size].bn },
+          miss: SAY.notSize(size),
+        })),
+      };
+    },
+  },
+  { // "Feed the koi three times": done in the pond, counting each handful aloud
+    id: "feed", name: "Feeding and counting",
+    items: (age) => numbered(age, "feed"),
+    ask: ({ right }) => ({
+      task: { times: right.data },
+      prompt: SAY.feedTimes(right.data),
+      picture: upTo(right.data).map(() => pictures.emoji("🟤")),
+      choices: [{ start: true, html: pictures.emoji("👉"), label: { en: "Start", bn: "শুরু" } }],
+    }),
+  },
+];
 
-// "Feed the koi three times": done in the pond, counting each handful aloud.
-function feedQuestion(level, age, choose) {
-  const numbers = Array.from({ length: level.countTo }, (_, i) => i + 1);
-  const right = choose(numbers.map((n) => ({ key: "feed:" + n, n })));
-  return {
-    key: right.key,
-    topic: "feed",
-    task: { times: right.n },
-    prompt: SAY.feedTimes(right.n),
-    picture: Array.from({ length: right.n }, () => pictures.emoji("🟤")),
-    choices: [{ start: true, html: pictures.emoji("👉"), label: { en: "Start", bn: "শুরু" } }],
-  };
-}
+// in the order they take turns
+export const TOPICS = TOPIC_LIST.map(({ id, name }) => ({ id, name }));
+const byId = Object.fromEntries(TOPIC_LIST.map((t) => [t.id, t]));
 
-const TOPICS = {
-  colour: colourQuestion, count: countQuestion, animal: animalQuestion, body: bodyQuestion,
-  letter: letterQuestion, number: numberQuestion, feed: feedQuestion,
-};
-const ORDER = Object.keys(TOPICS);
+// the items of a topic at this age; `scripts` says which alphabets, for letters
+export const itemsFor = (topic, age, scripts = ["en", "bn"]) => byId[topic].items(age, scripts);
 
 // Topics take turns. Items that were missed come up more often, and the last one isn't repeated.
-export function makeQuestion({ age, last, weightOf, languages = ["en", "bn"] }) {
-  const level = LEVELS[age];
-  const before = ORDER.indexOf(last?.split(":")[0]);
-  const topic = before < 0 ? pick(ORDER) : ORDER[(before + 1) % ORDER.length];
-  const choose = (items) => weighted(items.filter((i) => i.key !== last), (i) => weightOf(i.key));
-  return TOPICS[topic](level, age, choose, languages);
+//   off:     topics switched off ("letter:en" and "letter:bn" switch off one alphabet)
+//   choices: how many answers to offer, or 0 to go by age
+export function makeQuestion({ age, last, weightOf, languages = ["en", "bn"], off = [], choices = 0 }) {
+  const level = { ...LEVELS[age], choices: choices || LEVELS[age].choices };
+  const scripts = languages.filter((l) => !off.includes("letter:" + l));
+  let on = TOPIC_LIST.filter((t) => !off.includes(t.id) && (t.id !== "letter" || scripts.length));
+  if (!on.length) on = [byId.colour]; // something must be asked
+
+  // the next topic after the last one, in list order
+  const order = TOPIC_LIST.map((t) => t.id), before = order.indexOf(last?.split(":")[0]);
+  const topic = before < 0 ? pick(on) : on.find((t) => order.indexOf(t.id) > before) ?? on[0];
+
+  const items = topic.items(age, scripts);
+  let pool = items.filter((i) => i.key !== last);
+  // with both alphabets on, give each an equal turn, though one has far more letters
+  if (topic.id === "letter") {
+    const script = pick(scripts);
+    pool = pool.filter((i) => i.data.script === script);
+  }
+  const right = weighted(pool, (i) => weightOf(i.key));
+
+  return { key: right.key, topic: topic.id, ...topic.ask({ right, items, level, age }) };
 }

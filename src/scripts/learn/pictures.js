@@ -26,6 +26,24 @@ export const thing = (id) => THINGS[id]();
 // the device's own emoji: colourful and familiar, with nothing to download
 export const emoji = (character) => `<span class="emoji" aria-hidden="true">${character}</span>`;
 
+const POINTS = (list) => `<polygon ${OUTLINE} points="${list}"/>`;
+const SHAPES = {
+  circle: `<circle ${OUTLINE} cx="50" cy="50" r="42"/>`,
+  square: `<rect ${OUTLINE} x="12" y="12" width="76" height="76" rx="4"/>`,
+  triangle: POINTS("50,10 92,86 8,86"),
+  star: POINTS("50,6 61,37 94,38 68,58 77,90 50,71 23,90 32,58 6,38 39,37"),
+  heart: `<path ${OUTLINE} d="M50 88C18 66 8 50 8 33c0-13 10-22 22-22 9 0 16 5 20 13 4-8 11-13 20-13 12 0 22 9 22 22 0 17-10 33-42 55Z"/>`,
+  rectangle: `<rect ${OUTLINE} x="5" y="25" width="90" height="50" rx="3"/>`,
+  oval: `<ellipse ${OUTLINE} cx="50" cy="50" rx="45" ry="29"/>`,
+  diamond: POINTS("50,5 86,50 50,95 14,50"),
+  pentagon: POINTS("50,7 94,39 77,91 23,91 6,39"),
+};
+export const shape = (id, colour) => svg(`<g fill="${colour}">${SHAPES[id]}</g>`);
+
+// the same picture, drawn larger or smaller
+export const sized = (character, scale) =>
+  `<span class="emoji sized" style="--size: ${scale}" aria-hidden="true">${character}</span>`;
+
 // a letter card
 export const letter = (character, lang) => `<span class="letter" lang="${lang}">${character}</span>`;
 

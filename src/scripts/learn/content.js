@@ -50,6 +50,42 @@ export const ANIMALS = [
   { id: "butterfly", picture: "🦋", from: 5, en: "butterfly", bn: "প্রজাপতি" },
 ];
 
+// `many` marks words that take "those are".
+export const FRUITS = [
+  { id: "apple", picture: "🍎", from: 2, en: "apple", bn: "আপেল" },
+  { id: "banana", picture: "🍌", from: 2, en: "banana", bn: "কলা" },
+  { id: "mango", picture: "🥭", from: 2, en: "mango", bn: "আম" },
+  { id: "orange", picture: "🍊", from: 2, en: "orange", bn: "কমলা" },
+  { id: "grapes", picture: "🍇", from: 3, en: "grapes", bn: "আঙুর", many: true },
+  { id: "watermelon", picture: "🍉", from: 3, en: "watermelon", bn: "তরমুজ" },
+  { id: "pineapple", picture: "🍍", from: 4, en: "pineapple", bn: "আনারস" },
+  { id: "strawberry", picture: "🍓", from: 4, en: "strawberry", bn: "স্ট্রবেরি" },
+  { id: "coconut", picture: "🥥", from: 5, en: "coconut", bn: "নারকেল" },
+  { id: "pear", picture: "🍐", from: 5, en: "pear", bn: "নাশপাতি" },
+  { id: "lemon", picture: "🍋", from: 5, en: "lemon", bn: "লেবু" },
+  { id: "cherries", picture: "🍒", from: 5, en: "cherries", bn: "চেরি", many: true },
+];
+
+// drawn by pictures.js
+export const SHAPES = [
+  { id: "circle", from: 2, en: "circle", bn: "গোল" },
+  { id: "square", from: 2, en: "square", bn: "চারকোনা" },
+  { id: "triangle", from: 2, en: "triangle", bn: "তিনকোনা" },
+  { id: "star", from: 3, en: "star", bn: "তারা" },
+  { id: "heart", from: 3, en: "heart", bn: "হৃদয়" },
+  { id: "rectangle", from: 4, en: "rectangle", bn: "আয়তক্ষেত্র" },
+  { id: "oval", from: 4, en: "oval", bn: "ডিম্বাকার" },
+  { id: "diamond", from: 5, en: "diamond", bn: "রুইতন" },
+  { id: "pentagon", from: 5, en: "pentagon", bn: "পঞ্চভুজ" },
+];
+
+// `scale`: how large the picture is drawn
+export const SIZES = {
+  big: { scale: 1, en: "big", bn: "বড়", most: "biggest" },
+  middle: { scale: 0.66, en: "middle", bn: "মাঝারি" },
+  small: { scale: 0.38, en: "small", bn: "ছোট", most: "smallest" },
+};
+
 // Body parts, touched on a drawing of a child. `view` says whether the face or the whole
 // body is shown; every part in that view can be touched, whatever the age.
 export const BODY_PARTS = [
@@ -98,12 +134,33 @@ export const SAY = {
   }),
   notCount: () => ({ en: "Count again.", bn: "আবার গুনে দেখো।" }),
 
-  findAnimal: (x) => ({ en: `Where is the ${x.en}?`, bn: `${x.bn} কোথায়?` }),
+  // animals and fruits
+  findThing: (x) => ({ en: `Where ${x.many ? "are" : "is"} the ${x.en}?`, bn: `${x.bn} কোথায়?` }),
+  gotThing: (x) => ({
+    en: `Great job! ${x.many ? "Those are " + x.en : "That is " + a(x.en)}.`,
+    bn: `খুব ভালো! এটা ${x.bn}।`,
+  }),
+  notThing: (x) => ({
+    en: `${x.many ? "Those are" : "That is"} the ${x.en}. Try again.`,
+    bn: `এটা ${x.bn}। আবার চেষ্টা করো।`,
+  }),
   gotAnimal: (x) => ({
     en: `Great job! That is ${a(x.en)}. ${x.sound?.en ?? ""}`.trim(),
     bn: `খুব ভালো! এটা ${x.bn}। ${x.sound?.bn ?? ""}`.trim(),
   }),
-  notAnimal: (x) => ({ en: `That is the ${x.en}. Try again.`, bn: `এটা ${x.bn}। আবার চেষ্টা করো।` }),
+
+  findShape: (x) => ({ en: `Find the ${x.en}.`, bn: `${x.bn} খুঁজে বের করো।` }),
+
+  // `most`: there are three sizes, so it is the biggest or smallest
+  whichSize: (id, most) => ({
+    en: most ? `Which one is the ${SIZES[id].most}?` : `Which one is ${SIZES[id].en}?`,
+    bn: most ? `কোনটা সবচেয়ে ${SIZES[id].bn}?` : `কোনটা ${SIZES[id].bn}?`,
+  }),
+  gotSize: (id, most) => ({
+    en: `Great job! That is the ${most ? SIZES[id].most : SIZES[id].en + " one"}.`,
+    bn: `খুব ভালো! এটা ${most ? "সবচেয়ে " : ""}${SIZES[id].bn}।`,
+  }),
+  notSize: (id) => ({ en: `That is the ${SIZES[id].en} one. Try again.`, bn: `এটা ${SIZES[id].bn}। আবার চেষ্টা করো।` }),
 
   touch: (p) => ({ en: `Touch the ${p.en}.`, bn: `${p.bn} ছোঁও।` }),
   gotPart: (p) => ({ en: `Great job! ${these(p)}`, bn: `খুব ভালো! এটা ${p.bn}।` }),

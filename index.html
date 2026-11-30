@@ -118,13 +118,52 @@
             <label><input type="radio" name="lang" value="both"><span>Both</span></label>
           </div>
         </fieldset>
+        <details>
+          <summary>Topics</summary>
+          <div class="topics" data-topics></div>
+        </details>
+        <details>
+          <summary>Difficulty and basket</summary>
+        <fieldset>
+          <legend>Answers to choose from</legend>
+          <div class="options">
+            <label><input type="radio" name="choices" value="0"><span>By age</span></label>
+            <label><input type="radio" name="choices" value="2"><span>2</span></label>
+            <label><input type="radio" name="choices" value="3"><span>3</span></label>
+            <label><input type="radio" name="choices" value="4"><span>4</span></label>
+          </div>
+        </fieldset>
+        <fieldset>
+          <legend>Food in a full basket</legend>
+          <div class="options">
+            <label><input type="radio" name="basket" value="6"><span>6</span></label>
+            <label><input type="radio" name="basket" value="12"><span>12</span></label>
+            <label><input type="radio" name="basket" value="18"><span>18</span></label>
+          </div>
+        </fieldset>
+        </details>
+        <details>
+          <summary>Voice</summary>
+        <fieldset>
+          <legend>Speaking speed</legend>
+          <div class="options">
+            <label><input type="radio" name="rate" value="slow"><span>Slow</span></label>
+            <label><input type="radio" name="rate" value="normal"><span>Normal</span></label>
+          </div>
+        </fieldset>
+          <label class="select">English voice <select name="voiceEn"></select></label>
+          <label class="select">Bangla voice <select name="voiceBn"></select></label>
+          <p class="note" data-voice-note hidden>This device has no Bangla voice, so Bangla is shown on screen and questions are spoken in English only. You can add one in the device's text-to-speech settings.</p>
+          <button class="text-button" type="button" data-test-voice>Test voice</button>
+        </details>
       </form>
-      <p class="note" data-voice-note hidden>This device has no Bangla voice, so Bangla is shown on screen and questions are spoken in English only. You can add one in the device's text-to-speech settings.</p>
-      <p class="note">Questions answered: <span data-solved>0</span>. Everything stays on this device.</p>
-      <div class="panel-foot">
-        <button class="text-button" type="button" data-test-voice>Test voice</button>
+      <details>
+        <summary>What has been learned</summary>
+        <p class="note">Questions answered: <span data-solved>0</span>. "Learned" means right at the first try twice running.</p>
+        <ul class="report" data-report></ul>
         <button class="text-button" type="button" data-reset>Reset progress</button>
-      </div>
+      </details>
+      <p class="note">Everything stays on this device.</p>
     </div>
   </div>
 

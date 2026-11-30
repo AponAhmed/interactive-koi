@@ -9,7 +9,7 @@ const ASK_AFTER = 3500; // ms after the last handful, so the koi can be watched 
 
 // The learning loop: feeding empties the basket, a right answer fills it again.
 export function createLessons({ basketButton, quizRoot, taskBanner, settings, speech, sound, onSolved }) {
-  const basket = createBasket(basketButton);
+  const basket = createBasket(basketButton, () => settings.basket);
   const progress = createProgress();
   const quiz = createQuiz({ root: quizRoot, settings, speech, sound });
   let timer = 0;
@@ -26,7 +26,8 @@ export function createLessons({ basketButton, quizRoot, taskBanner, settings, sp
     if (quiz.isOpen || task.isActive) return;
     quiz.open(
       () => {
-        const q = makeQuestion({ age: settings.age, last: progress.last, weightOf: progress.weightOf, languages: settings.languages });
+        const { age, languages, off, choices } = settings;
+        const q = makeQuestion({ age, languages, off, choices, last: progress.last, weightOf: progress.weightOf });
         progress.asked(q.key);
         return q;
       },
@@ -41,7 +42,11 @@ export function createLessons({ basketButton, quizRoot, taskBanner, settings, sp
     else ask();
   });
   basketButton.hidden = !settings.learning;
-  settings.onChange(() => {
+  // settings that change which question should be asked
+  const RESTART = ["learning", "age", "lang", "off", "choices"];
+  settings.onChange((key) => {
+    if (key === "basket") basket.resize();
+    if (!RESTART.includes(key)) return;
     clearTimeout(timer);
     basketButton.hidden = !settings.learning;
     quiz.clear();

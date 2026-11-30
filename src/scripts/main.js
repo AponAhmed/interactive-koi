@@ -8,7 +8,7 @@ import { initInput } from "./ui/input.js";
 import { initInstall } from "./ui/install.js";
 import { initParentPanel } from "./ui/parent.js";
 import { createSpeech } from "./audio/speech.js";
-import { createSettings } from "./learn/settings.js";
+import { createSettings, RATES } from "./learn/settings.js";
 import { createLessons } from "./learn/lessons.js";
 import { KOI } from "./koi.js";
 
@@ -28,7 +28,10 @@ const loader = createLoader({ loader: $("loader"), bar: $("loader-bar"), percent
 let pond = null; // ready once the koi images have loaded
 
 const settings = createSettings();
-const speech = createSpeech({ enabled: () => sound.on });
+const speech = createSpeech({
+  enabled: () => sound.on,
+  options: () => ({ rate: RATES[settings.rate], voices: { en: settings.voiceEn, bn: settings.voiceBn } }),
+});
 $("sound").addEventListener("click", () => { if (!sound.on) speech.stop(); });
 window.addEventListener("pointerup", () => speech.unlock(), { once: true });
 
