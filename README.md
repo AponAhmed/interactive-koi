@@ -15,7 +15,7 @@ npm run preview  # serve the built files
 | `src/scripts/effects/` | Food, bubbles, ripples and mouths |
 | `src/scripts/garden/` | Lily pads, water hyacinths and branches |
 | `src/scripts/background/` | Pond floor and the moving light |
-| `src/scripts/audio/`, `src/ui/` | Sounds, buttons, loading screen and pointer input |
+| `src/scripts/audio/`, `src/scripts/ui/` | Sounds, buttons, loading screen and pointer input |
 | `src/scripts/koi.js` | List of koi images (files in `public/images/`) |
 
 `koi-pond.html` is a standalone reference page and is not part of the build.
