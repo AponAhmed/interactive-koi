@@ -20,3 +20,18 @@ npm run preview  # serve the built files
 | `src/scripts/koi.js` | List of koi images (files in `public/images/`) |
 
 `koi-pond.html` is a standalone reference page and is not part of the build.
+
+## Install as an app
+
+The built site is a Progressive Web App: browsers offer to install it, and after the first visit it
+opens without a connection. The service worker only runs in the built site (`npm run build`, then
+`npm run preview`), not in `npm run dev`. A new deployment replaces the old one automatically.
+
+Icons are in `public/icons/`, and the app name and colours are in `vite.config.js`.
+
+## Deploy to Vercel
+
+Import the GitHub repository at <https://vercel.com/new> and press **Deploy**. [vercel.json](vercel.json)
+already sets the build command, output folder and cache headers. Each push to `main` then deploys again.
+
+From a terminal instead: `npx vercel` for a preview, `npx vercel --prod` for the live site.
