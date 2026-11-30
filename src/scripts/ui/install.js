@@ -11,7 +11,8 @@ const remember = () => { try { localStorage.setItem(DISMISSED, "1"); } catch {} 
 const dismissed = () => { try { return localStorage.getItem(DISMISSED) === "1"; } catch { return false; } };
 
 export function initInstall({ button, card, text, accept, dismiss }) {
-  const installed = window.matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
+  const installed = window.matchMedia("(display-mode: standalone), (display-mode: fullscreen)").matches
+    || navigator.standalone === true;
   if (installed) return;
 
   const apple = /iphone|ipad|ipod/i.test(navigator.userAgent)

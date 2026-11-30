@@ -13,7 +13,8 @@ export default defineConfig({
         description: "A koi pond. Feed the koi, drag the water hyacinths and hear the water.",
         theme_color: "#0F4C53",
         background_color: "#0F4C53",
-        display: "standalone",
+        // no status or navigation bars; where that is unsupported it falls back to an app window
+        display: "fullscreen",
         start_url: "./",
         scope: "./",
         icons: [

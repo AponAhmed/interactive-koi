@@ -17,7 +17,9 @@ export function initFullscreenButton(fullBtn) {
     Promise.resolve(isFull() ? leave.call(document) : enter.call(root))
       .catch((err) => console.warn("Full screen failed:", err));
   }
-  if (enter && (document.fullscreenEnabled || document.webkitFullscreenEnabled)) {
+  // an installed app that opens full screen has nothing for the button to do
+  const alreadyFull = window.matchMedia("(display-mode: fullscreen)").matches && !isFull();
+  if (!alreadyFull && enter && (document.fullscreenEnabled || document.webkitFullscreenEnabled)) {
     fullBtn.hidden = false;
     fullBtn.addEventListener("click", toggleFull);
     document.addEventListener("keydown", (e) => {
