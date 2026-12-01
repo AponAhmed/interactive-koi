@@ -58,6 +58,7 @@ createPond({
   shadowCanvas: $("shadow-canvas"),
   surfaceCanvas: $("surface-canvas"),
   gardenCanvas: $("garden-canvas"),
+  turtleLayer: $("turtles"),
   sprites: KOI,
   onEat: () => sound.sip(),
   onBump: (strength) => sound.bump(strength),

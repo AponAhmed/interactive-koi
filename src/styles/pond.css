@@ -12,5 +12,10 @@
 .layer { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 .layer-shadow { opacity: .9; } /* soft because it is drawn at low resolution */
 
+/* ---------- Turtles, below the koi; placed by scripts/turtle/turtles.js ---------- */
+.turtles { overflow: hidden; }
+.turtles canvas { position: absolute; left: 0; top: 0; will-change: transform; }
+.turtle-shadow { opacity: .38; }
+
 /* ---------- Light on the water, drawn by scripts/background/light.js ---------- */
 .layer-light { mix-blend-mode: screen; }

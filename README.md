@@ -1,5 +1,5 @@
 # Interactive Koi
-An interactive koi pond in the browser: feed and scare the koi, drag the water hyacinths, and hear the water.
+An interactive koi pond in the browser: feed and scare the koi, watch the turtles, drag the water hyacinths, and hear the water.
 
 ```sh
 npm install
@@ -13,6 +13,7 @@ npm run preview  # serve the built files
 | `src/scripts/main.js` | Starts everything |
 | `src/scripts/pond/` | Frame loop and slow-machine detection |
 | `src/scripts/fish/` | Koi movement, collisions and drawing |
+| `src/scripts/turtle/` | Turtle painting and swimming |
 | `src/scripts/effects/` | Food, bubbles, ripples and mouths |
 | `src/scripts/garden/` | Lily pads, water hyacinths and branches |
 | `src/scripts/background/` | Pond floor and the moving light |

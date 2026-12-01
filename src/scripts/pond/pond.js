@@ -6,6 +6,7 @@ import { createBubbles } from "../effects/bubbles.js";
 import { createRipples } from "../effects/ripples.js";
 import { drawMouth } from "../effects/mouth.js";
 import { createGarden } from "../garden/garden.js";
+import { createTurtles } from "../turtle/turtles.js";
 import { createSpeedWatcher } from "./quality.js";
 import { clamp } from "../utils/math.js";
 import { pondScale } from "../utils/scale.js";
@@ -15,9 +16,9 @@ import { pixelRatio } from "../utils/resolution.js";
 const FRAME_MS = 1000 / 60; // don't draw faster than this on 120 Hz+ screens
 const GARDEN_STEP = 1 / 30; // plants move slowly, so 30 redraws a second is plenty
 
-// Canvas stack, bottom to top: shadows (low resolution), fish, surface (pellets, ripples), plants.
+// Stack, bottom to top: shadows (low resolution), turtles, fish, surface (pellets, ripples), plants.
 // How sharp they are drawn depends on the screen: see utils/resolution.js.
-export async function createPond({ fishCanvas, shadowCanvas, surfaceCanvas, gardenCanvas, sprites = [], onEat, onBump, onProgress, isHungry = () => false }) {
+export async function createPond({ fishCanvas, shadowCanvas, surfaceCanvas, gardenCanvas, turtleLayer, sprites = [], onEat, onBump, onProgress, isHungry = () => false }) {
   const images = sprites.length ? await loadSprites(sprites, onProgress) : [];
   const sctx = surfaceCanvas.getContext("2d");
   const gctx = gardenCanvas.getContext("2d");
@@ -30,6 +31,7 @@ export async function createPond({ fishCanvas, shadowCanvas, surfaceCanvas, gard
   const ripples = createRipples(view);
   const food = createFood(view, bubbles);
   const garden = createGarden({ onBump });
+  const turtles = createTurtles({ layer: turtleLayer, view, onSurface: breathe });
 
   let low = false, gardenWait = GARDEN_STEP, surfaceUsed = true;
   let last = performance.now(), raf = 0;
@@ -46,6 +48,7 @@ export async function createPond({ fishCanvas, shadowCanvas, surfaceCanvas, gard
     gardenWait = GARDEN_STEP; // resizing wipes the canvas: redraw at once
     renderer.resize(W, H, dpr);
     school.resize(prevW, prevH);
+    turtles.resize(prevW, prevH);
     garden.resize(W, H, dpr, unit * 0.9);
   }
 
@@ -65,11 +68,21 @@ export async function createPond({ fishCanvas, shadowCanvas, surfaceCanvas, gard
     food.scatter(x, y, pellets);
   }
 
-  // tapping a koi sends it darting off
+  // a turtle's nose breaks the surface
+  function breathe(t) {
+    const x = t.x + Math.cos(t.heading) * t.len * 0.5, y = t.y + Math.sin(t.heading) * t.len * 0.5;
+    ripples.add(x, y, t.len * 0.35, 0.6);
+    ripples.add(x, y, t.len * 0.25, 0.4, 0.4);
+    if (!reducedMotion.matches) bubbles.burst(x, y, t.len * 0.12);
+  }
+
+  // tapping a koi sends it darting off, and a turtle paddling away
   function scare(x, y) {
-    const hit = school.scare(x, y);
+    // the koi swim above, so they are touched first
+    const koi = school.scare(x, y), hit = koi || turtles.scare(x, y);
     if (!hit) return false;
-    if (!reducedMotion.matches) { bubbles.burst(x, y, hit.width * 2); bubbles.burst(x, y, hit.width * 3); }
+    const size = koi ? koi.width : hit.len * 0.12;
+    if (!reducedMotion.matches) { bubbles.burst(x, y, size * 2); bubbles.burst(x, y, size * 3); }
     return true;
   }
 
@@ -90,6 +103,7 @@ export async function createPond({ fishCanvas, shadowCanvas, surfaceCanvas, gard
     const { W, H } = view;
 
     school.swim(dt, food.list, slow, onEat, isHungry());
+    turtles.update(dt, slow);
     food.update(dt, school.fish, slow);
     bubbles.update(dt);
     ripples.update(dt);
@@ -132,6 +146,6 @@ export async function createPond({ fishCanvas, shadowCanvas, surfaceCanvas, gard
     drag: (plant, x, y) => garden.move(plant, x, y),
     release: (plant) => garden.release(plant),
     // what a tap here would act on
-    under: (x, y) => (garden.find(x, y) ? "plant" : school.fishAt(x, y) ? "fish" : "water"),
+    under: (x, y) => (garden.find(x, y) ? "plant" : school.fishAt(x, y) || turtles.at(x, y) ? "fish" : "water"),
   };
 }
