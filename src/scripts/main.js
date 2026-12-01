@@ -10,6 +10,8 @@ import { initParentPanel } from "./ui/parent.js";
 import { createSpeech } from "./audio/speech.js";
 import { createSettings, RATES } from "./learn/settings.js";
 import { createLessons } from "./learn/lessons.js";
+import { createGrowth } from "./pond/growth.js";
+import { createArrival } from "./ui/arrival.js";
 import { KOI } from "./koi.js";
 
 const $ = (id) => document.getElementById(id);
@@ -35,13 +37,30 @@ const speech = createSpeech({
 $("sound").addEventListener("click", () => { if (!sound.on) speech.stop(); });
 window.addEventListener("pointerup", () => speech.unlock(), { once: true });
 
+const growth = createGrowth(settings);
+const arrival = createArrival({ banner: $("arrival"), settings, speech });
+const POND_SETTINGS = ["pondMode", "every", "counts", "sizes"];
+settings.onChange((key) => { if (POND_SETTINGS.includes(key)) pond?.arrange(growth.current()); });
+
+// a right answer: the koi leap, and in auto mode something new may arrive
+function solved() {
+  pond?.celebrate();
+  const newcomer = growth.answered();
+  if (!newcomer) return;
+  setTimeout(() => {
+    pond?.arrange(growth.current(), newcomer);
+    sound.pick();
+    arrival.show(newcomer);
+  }, 900);
+}
+
 const lessons = createLessons({
   bottleButton: $("bottle"), quizRoot: $("quiz"), taskBanner: $("task"), settings, speech, sound,
-  onSolved: () => pond?.celebrate(),
+  onSolved: solved,
 });
 initParentPanel({
   button: $("parent"), tip: $("parent-tip"), panel: $("parent-panel"),
-  settings, speech, progress: lessons.progress,
+  settings, speech, progress: lessons.progress, growth,
 });
 
 // a tap on open water feeds the koi, as long as the bottle has food
@@ -59,13 +78,16 @@ createPond({
   surfaceCanvas: $("surface-canvas"),
   gardenCanvas: $("garden-canvas"),
   turtleLayer: $("turtles"),
+  minnowCanvas: $("minnow-canvas"),
   sprites: KOI,
   onEat: () => sound.sip(),
   onBump: (strength) => sound.bump(strength),
   isHungry: () => lessons.hungry,
+  arrangement: growth.current(),
   onProgress: (share) => loader.progress(share * 0.9), // the last 10% is building the scene
 }).then((ready) => {
   pond = ready;
+  pond.arrange(growth.current()); // in case settings changed while loading
   requestAnimationFrame(() => requestAnimationFrame(loader.reveal));
 }).catch((err) => {
   console.error("Pond failed to start:", err);

@@ -1,12 +1,11 @@
 import { rand } from "../utils/math.js";
-import { GROUPS } from "./layout.js";
 
 // How the hyacinths move on their own. `g` is the shared garden state.
 
 // the pad groups and the hyacinths, as circles to steer around
 export function obstacles(g) {
   return [
-    ...GROUPS.map((c) => ({ x: c.x * g.W, y: c.y * g.H, r: 125 })),
+    ...g.groups.map((c) => ({ x: c.x * g.W, y: c.y * g.H, r: 125 * (g.padScale ?? 1) })),
     ...g.floats.map((f) => ({ x: f.x, y: f.y, r: f.r, self: f })),
   ];
 }

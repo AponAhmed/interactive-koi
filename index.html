@@ -29,6 +29,7 @@
     <canvas class="layer" id="floor-canvas" aria-hidden="true"></canvas>
     <canvas class="layer layer-shadow" id="shadow-canvas" aria-hidden="true"></canvas>
     <div class="layer turtles" id="turtles" aria-hidden="true"></div>
+    <canvas class="layer" id="minnow-canvas" aria-hidden="true"></canvas>
     <canvas class="layer" id="fish-canvas" aria-hidden="true"></canvas>
     <canvas class="layer layer-light" id="light-canvas" aria-hidden="true"></canvas>
     <canvas class="layer" id="surface-canvas" aria-hidden="true"></canvas>
@@ -135,6 +136,29 @@
           </div>
         </fieldset>
         <details>
+          <summary>Pond</summary>
+          <fieldset>
+            <legend>What is in the pond</legend>
+            <div class="options">
+              <label><input type="radio" name="pondMode" value="manual"><span>I choose</span></label>
+              <label><input type="radio" name="pondMode" value="auto"><span>Auto: grows with answers</span></label>
+            </div>
+          </fieldset>
+          <fieldset data-auto>
+            <legend>Right answers for each new thing</legend>
+            <div class="options">
+              <label><input type="radio" name="every" value="1"><span>1</span></label>
+              <label><input type="radio" name="every" value="2"><span>2</span></label>
+              <label><input type="radio" name="every" value="3"><span>3</span></label>
+              <label><input type="radio" name="every" value="5"><span>5</span></label>
+            </div>
+          </fieldset>
+          <p class="note" data-auto data-growth></p>
+          <button class="text-button" type="button" data-auto data-regrow>Start the pond again</button>
+          <p class="note" data-auto>In auto mode, the numbers below are the most the pond will grow to.</p>
+          <div data-elements></div>
+        </details>
+        <details>
           <summary>Topics</summary>
           <div class="topics" data-topics></div>
         </details>
@@ -182,6 +206,8 @@
       <p class="note">Everything stays on this device. <a href="photos/credits.html" target="_blank" rel="noopener">Picture credits</a></p>
     </div>
   </div>
+
+  <p class="task arrival" id="arrival" role="status" hidden></p>
 
   <aside class="install" id="install-card" aria-label="Install app" hidden>
     <p id="install-text">Install the koi pond as an app?</p>

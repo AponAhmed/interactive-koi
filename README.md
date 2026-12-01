@@ -1,5 +1,5 @@
 # Interactive Koi
-An interactive koi pond in the browser: feed and scare the koi, watch the turtles, drag the water hyacinths, and hear the water.
+An interactive koi pond in the browser: feed and scare the koi, watch the turtles and tiny fish, drag the water hyacinths, and hear the water.
 
 ```sh
 npm install
@@ -14,6 +14,7 @@ npm run preview  # serve the built files
 | `src/scripts/pond/` | Frame loop and slow-machine detection |
 | `src/scripts/fish/` | Koi movement, collisions and drawing |
 | `src/scripts/turtle/` | Turtle painting and swimming |
+| `src/scripts/minnows/` | Shoals of tiny fish |
 | `src/scripts/effects/` | Food, bubbles, ripples and mouths |
 | `src/scripts/garden/` | Lily pads, water hyacinths and branches |
 | `src/scripts/background/` | Pond floor and the moving light |
@@ -41,6 +42,13 @@ The topics take turns; one of them is done in the pond itself ("Feed the koi thr
 Photographs of animals, fruit and objects are in `public/photos/`, from Wikimedia Commons. Their
 authors and licences are listed in [public/photos/credits.html](public/photos/credits.html), which the
 app links to; update it when changing pictures. Fish, flowers, leaves and food are painted by the app.
+
+## The pond
+
+Under **Pond** in the parents' settings, choose how many koi, turtles, shoals of tiny fish, lily pad
+groups, hyacinths and branches there are, and their size. In **Auto** mode the pond starts with two
+koi and one group of lily pads, and one more thing arrives after every few right answers, up to the
+chosen numbers. The order is in [src/scripts/pond/elements.js](src/scripts/pond/elements.js).
 
 ## Install as an app
 

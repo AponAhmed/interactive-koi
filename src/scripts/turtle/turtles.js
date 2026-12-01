@@ -3,8 +3,9 @@
 import { makeTurtle, swim, pose, startle } from "./swim.js";
 import { paintParts, drawTurtle, KINDS, LENGTH, BOX } from "./paint.js";
 import { clamp } from "../utils/math.js";
+import { entry } from "../utils/entry.js";
 
-const SIZES = [1, 0.74];      // one turtle per entry, as a share of the biggest
+const SHARES = [1, 0.74, 0.86, 0.64]; // each turtle as a share of the biggest
 const SHADOW_RES = 0.3;       // canvas pixels per turtle unit: a blurred shadow needs few
 const SHADOW_BLUR = 7;        // in turtle units
 const RISEN = 0.14;           // how much bigger a turtle looks at the surface
@@ -12,6 +13,8 @@ const RISEN = 0.14;           // how much bigger a turtle looks at the surface
 // `layer` is the element to put them in; `view` holds the screen size and scale
 export function createTurtles({ layer, view, onSurface }) {
   let turtles = [];
+  let wanted = 2, scale = 1; // how many turtles to show, and how big
+  let ready = false;
 
   const canvas = (name) => {
     const c = document.createElement("canvas");
@@ -19,7 +22,7 @@ export function createTurtles({ layer, view, onSurface }) {
     layer.append(c);
     return c;
   };
-  const longest = () => clamp(190 * view.unit, 100, 420);
+  const longest = () => clamp(190 * view.unit, 100, 420) * scale;
 
   // paints a turtle's parts and shadow for the current screen
   function dress(t) {
@@ -62,23 +65,49 @@ export function createTurtles({ layer, view, onSurface }) {
     drawTurtle(t.ctx, t.parts, pose(t));
   }
 
+  // adds the next turtle
+  function add() {
+    const i = turtles.length, t = makeTurtle(view.W, view.H, longest() * SHARES[i], i % KINDS.length);
+    t.shadow = canvas("turtle-shadow");
+    t.body = canvas("turtle");
+    turtles.push(t);
+    return t;
+  }
+  const show = (t) => { dress(t); paint(t); place(t); };
+
   // first call fills the pond, later ones refit it to a new screen size
   function resize(prevW, prevH) {
-    if (!turtles.length) {
-      turtles = SIZES.map((size, i) => {
-        const t = makeTurtle(view.W, view.H, longest() * size, i % KINDS.length);
-        t.shadow = canvas("turtle-shadow");
-        t.body = canvas("turtle");
-        return t;
-      });
+    if (!ready) {
+      ready = true;
+      while (turtles.length < wanted) add();
     } else {
       for (const [i, t] of turtles.entries()) {
         t.x *= view.W / prevW; t.y *= view.H / prevH;
-        t.len = longest() * SIZES[i];
+        t.len = longest() * SHARES[i];
         t.goalT = 0;
       }
     }
-    for (const t of turtles) { dress(t); paint(t); place(t); }
+    turtles.forEach(show);
+  }
+
+  // changes how many turtles there are and their size; returns where a newcomer came in
+  function arrange(count, size, arriving) {
+    wanted = count;
+    const resized = size !== scale;
+    scale = size;
+    if (!ready) return null;
+    while (turtles.length > wanted) { const t = turtles.pop(); t.body.remove(); t.shadow.remove(); }
+    if (resized) turtles.forEach((t, i) => { t.len = longest() * SHARES[i]; show(t); });
+    let at = null;
+    while (turtles.length < wanted) {
+      const t = add();
+      if (arriving) {
+        at = entry(view.W, view.H);
+        Object.assign(t, { x: at.x, y: at.y, heading: at.heading, goal: { x: view.W / 2, y: view.H / 2 }, goalT: 12 });
+      }
+      show(t);
+    }
+    return at;
   }
 
   function update(dt, slow) {
@@ -99,5 +128,5 @@ export function createTurtles({ layer, view, onSurface }) {
     return hit;
   }
 
-  return { get list() { return turtles; }, resize, update, at, scare };
+  return { get list() { return turtles; }, resize, arrange, update, at, scare };
 }

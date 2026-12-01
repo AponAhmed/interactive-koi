@@ -1,4 +1,5 @@
 import { store } from "../utils/store.js";
+import { MODES, EVERY } from "../pond/elements.js";
 
 // What a parent can choose. Saved on this device only.
 export const AGES = [2, 3, 4, 5];
@@ -7,7 +8,7 @@ export const BOTTLES = [6, 12, 18]; // pellets in a full food bottle
 export const CHOICES = [0, 2, 3, 4]; // 0: by age
 export const RATES = { slow: 0.7, normal: 0.9 };
 
-const DEFAULTS = { learning: true, age: 3, lang: "both", bottle: 12, choices: 0, rate: "slow", off: [], voiceEn: "", voiceBn: "" };
+const DEFAULTS = { learning: true, age: 3, lang: "both", bottle: 12, choices: 0, rate: "slow", off: [], voiceEn: "", voiceBn: "", pondMode: "manual", every: 3, counts: {}, sizes: {} };
 
 // saved values are checked, so old or damaged data can't break the game
 const VALID = {
@@ -20,6 +21,10 @@ const VALID = {
   off: (v) => Array.isArray(v),
   voiceEn: (v) => typeof v === "string",
   voiceBn: (v) => typeof v === "string",
+  pondMode: (v) => MODES.includes(v),
+  every: (v) => EVERY.includes(v),
+  counts: (v) => !!v && typeof v === "object",
+  sizes: (v) => !!v && typeof v === "object",
 };
 
 export function createSettings() {
@@ -38,6 +43,10 @@ export function createSettings() {
     get off() { return values.off; },
     get voiceEn() { return values.voiceEn; },
     get voiceBn() { return values.voiceBn; },
+    get pondMode() { return values.pondMode; },
+    get every() { return values.every; },
+    get counts() { return values.counts; },
+    get sizes() { return values.sizes; },
     // the languages to show and speak, in order
     get languages() { return values.lang === "both" ? ["en", "bn"] : [values.lang]; },
     set(key, value) {

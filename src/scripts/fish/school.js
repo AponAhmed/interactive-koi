@@ -4,7 +4,8 @@ import { LOOKS } from "./looks.js";
 import { update } from "./behaviour.js";
 import { separate, touches } from "./contact.js";
 import { clamp } from "../utils/math.js";
-import { N, LEAP_TIME, LAZY, LEAVE_AFTER, LEAVE_EVERY } from "./constants.js";
+import { entry } from "../utils/entry.js";
+import { N, LEAP_TIME, LAZY, LEAVE_AFTER, LEAVE_EVERY, MOST_FISH } from "./constants.js";
 
 // The group of koi. `painted` is the list of loaded sprites (empty when koi are drawn in code);
 // `view` holds the current screen size and scale.
@@ -13,36 +14,73 @@ export function createSchool(painted, view) {
   let fish = [];
   let grown = 0; // the fish length the school was last sized for
   let starved = 0; // seconds spent with nothing to eat
+  let wanted = MOST_FISH, scale = 1; // how many koi to show, and how big
+  let ready = false;
 
   // length of the biggest fish
-  const fishLen = () => clamp(340 * view.unit, 150, 820) * (useGL ? 1 : 0.78);
-  // One fish per painted image, at most 5; three when drawn in code.
-  const fishCount = () => (useGL ? Math.min(painted.length, 5) : 3);
+  const fishLen = () => clamp(340 * view.unit, 150, 820) * (useGL ? 1 : 0.78) * scale;
+  // painted koi reuse images in other colours if there are too few; at most three are drawn in code
+  const fishCount = () => Math.min(wanted, useGL ? MOST_FISH : 3);
+
+  // clearly different sizes and builds: one big fish, a few mid, the rest small
+  const SHARES = [1, 0.74, 0.86, 0.6, 0.68, 0.78, 0.55, 0.64, 0.5, 0.58];
+  const GIRTHS = [1, 0.88, 1.1, 0.94, 1.04, 0.97, 0.9, 1.06, 0.92, 1.02];
+
+  // the koi in place `i`, in a school whose biggest is `len` long
+  function make(i, len) {
+    const sprite = useGL ? painted[i % painted.length] : null;
+    const f = makeFish(view.W, view.H, len * SHARES[i], VARIETIES[i % VARIETIES.length], sprite);
+    if (sprite) {
+      const copy = Math.floor(i / painted.length); // 0 = first use of this image
+      f.look = LOOKS[copy % LOOKS.length];
+      f.mirror = copy % 2 === 1;
+      f.girth = GIRTHS[i];
+    }
+    return f;
+  }
 
   function populate() {
-      const len = fishLen();
-      // clearly different sizes and builds: one big fish, a few mid, one small
-      const sizes = [1, 0.74, 0.86, 0.6, 0.68];
-      const girths = [1, 0.88, 1.1, 0.94, 1.04];
-      fish = [];
-      grown = len;
-      for (let i = 0; i < fishCount(); i++) {
-        const sprite = useGL ? painted[i % painted.length] : null;
-        const f = makeFish(view.W, view.H, len * sizes[i], VARIETIES[i % VARIETIES.length], sprite);
-        if (sprite) {
-          const copy = Math.floor(i / painted.length); // 0 = first use of this image
-          f.look = LOOKS[copy % LOOKS.length];
-          f.mirror = copy % 2 === 1;
-          f.girth = girths[i];
-        }
-        fish.push(f);
-      }
-      // let them settle and spread apart before the first frame
-      for (let k = 0; k < 240; k++) {
-        for (const f of fish) update(f, 1 / 60, view.W, view.H, fish, [], false);
-        separate(fish, 1 / 60);
-      }
+    ready = true;
+    grown = fishLen();
+    fish = Array.from({ length: fishCount() }, (_, i) => make(i, grown));
+    // let them settle and spread apart before the first frame
+    for (let k = 0; k < 240; k++) {
+      for (const f of fish) update(f, 1 / 60, view.W, view.H, fish, [], false);
+      separate(fish, 1 / 60);
     }
+  }
+
+  // puts a newcomer at the edge, head first, ready to swim in
+  function enter(f) {
+    const at = entry(view.W, view.H);
+    f.heading = at.heading;
+    for (let i = 0; i < N; i++) {
+      f.pts[i].x = at.x - Math.cos(at.heading) * f.seg * i;
+      f.pts[i].y = at.y - Math.sin(at.heading) * f.seg * i;
+    }
+    f.speed = f.base * 3;
+    f.wander = { x: view.W / 2, y: view.H / 2 };
+    f.wanderT = 6;
+    return at;
+  }
+
+  // changes how many koi there are and their size; returns where a newcomer came in
+  function arrange(count, size, arriving) {
+    wanted = count;
+    const resized = size !== scale;
+    scale = size;
+    if (!ready) return null;
+    if (resized) refit(view.W, view.H);
+    fish.length = Math.min(fish.length, fishCount());
+    let at = null;
+    while (fish.length < fishCount()) {
+      const f = make(fish.length, grown);
+      if (arriving) at = enter(f);
+      update(f, 1 / 60, view.W, view.H, [f], [], false); // shapes the body before it is drawn
+      fish.push(f);
+    }
+    return at;
+  }
 
   // after a resize or rotation, keep the same fish: move and resize them to fit
   function refit(prevW, prevH) {
@@ -127,7 +165,7 @@ export function createSchool(painted, view) {
   return {
     get fish() { return fish; },
     // first call fills the pond, later ones refit it to a new screen size
-    resize(prevW, prevH) { if (!fish.length) populate(); else refit(prevW, prevH); },
-    swim, fishAt, scare, leap,
+    resize(prevW, prevH) { if (!ready) populate(); else refit(prevW, prevH); },
+    arrange, swim, fishAt, scare, leap,
   };
 }

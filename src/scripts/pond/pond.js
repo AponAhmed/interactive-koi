@@ -7,7 +7,9 @@ import { createRipples } from "../effects/ripples.js";
 import { drawMouth } from "../effects/mouth.js";
 import { createGarden } from "../garden/garden.js";
 import { createTurtles } from "../turtle/turtles.js";
+import { createMinnows } from "../minnows/minnows.js";
 import { createSpeedWatcher } from "./quality.js";
+import { SIZES } from "./elements.js";
 import { clamp } from "../utils/math.js";
 import { pondScale } from "../utils/scale.js";
 import { reducedMotion } from "../utils/motion.js";
@@ -16,9 +18,9 @@ import { pixelRatio } from "../utils/resolution.js";
 const FRAME_MS = 1000 / 60; // don't draw faster than this on 120 Hz+ screens
 const GARDEN_STEP = 1 / 30; // plants move slowly, so 30 redraws a second is plenty
 
-// Stack, bottom to top: shadows (low resolution), turtles, fish, surface (pellets, ripples), plants.
+// Stack, bottom to top: shadows (low resolution), turtles, tiny fish, koi, surface (pellets, ripples), plants.
 // How sharp they are drawn depends on the screen: see utils/resolution.js.
-export async function createPond({ fishCanvas, shadowCanvas, surfaceCanvas, gardenCanvas, turtleLayer, sprites = [], onEat, onBump, onProgress, isHungry = () => false }) {
+export async function createPond({ fishCanvas, shadowCanvas, surfaceCanvas, gardenCanvas, turtleLayer, minnowCanvas, sprites = [], onEat, onBump, onProgress, isHungry = () => false, arrangement }) {
   const images = sprites.length ? await loadSprites(sprites, onProgress) : [];
   const sctx = surfaceCanvas.getContext("2d");
   const gctx = gardenCanvas.getContext("2d");
@@ -32,6 +34,7 @@ export async function createPond({ fishCanvas, shadowCanvas, surfaceCanvas, gard
   const food = createFood(view, bubbles);
   const garden = createGarden({ onBump });
   const turtles = createTurtles({ layer: turtleLayer, view, onSurface: breathe });
+  const minnows = createMinnows({ canvas: minnowCanvas, view });
 
   let low = false, gardenWait = GARDEN_STEP, surfaceUsed = true;
   let last = performance.now(), raf = 0;
@@ -49,7 +52,30 @@ export async function createPond({ fishCanvas, shadowCanvas, surfaceCanvas, gard
     renderer.resize(W, H, dpr);
     school.resize(prevW, prevH);
     turtles.resize(prevW, prevH);
+    minnows.resize(prevW, prevH);
     garden.resize(W, H, dpr, unit * 0.9);
+  }
+
+  // Sets how many of each thing are in the pond and their sizes: { counts, sizes }, see
+  // elements.js. `arriving` names a kind that has a newcomer to welcome.
+  function arrange({ counts, sizes }, arriving) {
+    const size = Object.fromEntries(Object.entries(sizes).map(([id, name]) => [id, SIZES[name]]));
+    const came = {
+      koi: school.arrange(counts.koi, size.koi, arriving === "koi"),
+      turtles: turtles.arrange(counts.turtles, size.turtles, arriving === "turtles"),
+      minnows: minnows.arrange(counts.minnows, size.minnows, arriving === "minnows"),
+    };
+    garden.arrange(counts, size);
+    gardenWait = GARDEN_STEP;
+    if (!arriving) return;
+    const at = came[arriving] ?? garden.newest(arriving);
+    if (!at) return;
+    // rings and bubbles show where to look
+    const x = clamp(at.x, 30, view.W - 30), y = clamp(at.y, 30, view.H - 30);
+    ripples.add(x, y, 150, 1);
+    ripples.add(x, y, 110, 0.8, 0.35);
+    ripples.add(x, y, 70, 0.6, 0.7);
+    if (!reducedMotion.matches) { bubbles.burst(x, y, 40); bubbles.burst(x, y, 70); }
   }
 
   // On a machine that can't keep up: draw at lower resolution (and the light updates less often).
@@ -62,6 +88,7 @@ export async function createPond({ fishCanvas, shadowCanvas, surfaceCanvas, gard
   // drop food at this point
   function feed(x, y, pellets) {
     garden.push(x, y);
+    minnows.scatter(x, y);
     ripples.add(x, y, 120, 1);
     ripples.add(x, y, 90, 0.7, 0.25);
     ripples.add(x, y, 62, 0.5, 0.5);
@@ -81,6 +108,7 @@ export async function createPond({ fishCanvas, shadowCanvas, surfaceCanvas, gard
     // the koi swim above, so they are touched first
     const koi = school.scare(x, y), hit = koi || turtles.scare(x, y);
     if (!hit) return false;
+    minnows.scatter(x, y);
     const size = koi ? koi.width : hit.len * 0.12;
     if (!reducedMotion.matches) { bubbles.burst(x, y, size * 2); bubbles.burst(x, y, size * 3); }
     return true;
@@ -91,6 +119,16 @@ export async function createPond({ fishCanvas, shadowCanvas, surfaceCanvas, gard
     school.leap(2);
     if (reducedMotion.matches) return;
     for (const f of school.fish) bubbles.burst(f.pts[0].x, f.pts[0].y, f.width * 2);
+  }
+
+  // what the tiny fish keep clear of: points along each koi, and the turtles
+  function bigThings() {
+    const list = [];
+    for (const f of school.fish) {
+      for (const i of [0, 4, 8, 12]) list.push({ x: f.pts[i].x, y: f.pts[i].y, r: f.width });
+    }
+    for (const t of turtles.list) list.push({ x: t.x, y: t.y, r: t.len * 0.35 });
+    return list;
   }
 
   function frame(now) {
@@ -104,6 +142,7 @@ export async function createPond({ fishCanvas, shadowCanvas, surfaceCanvas, gard
 
     school.swim(dt, food.list, slow, onEat, isHungry());
     turtles.update(dt, slow);
+    minnows.update(dt, bigThings(), slow);
     food.update(dt, school.fish, slow);
     bubbles.update(dt);
     ripples.update(dt);
@@ -132,6 +171,7 @@ export async function createPond({ fishCanvas, shadowCanvas, surfaceCanvas, gard
     }
   }
 
+  if (arrangement) arrange(arrangement); // before the first resize fills the pond
   resize();
   window.addEventListener("resize", resize);
   document.addEventListener("visibilitychange", () => {
@@ -141,7 +181,7 @@ export async function createPond({ fishCanvas, shadowCanvas, surfaceCanvas, gard
   raf = requestAnimationFrame(frame);
 
   return {
-    feed, scare, celebrate,
+    feed, scare, celebrate, arrange,
     grab: (x, y) => garden.grab(x, y),
     drag: (plant, x, y) => garden.move(plant, x, y),
     release: (plant) => garden.release(plant),

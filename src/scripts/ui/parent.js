@@ -1,6 +1,7 @@
 import { SAY } from "../learn/content.js";
 import { TOPICS } from "../learn/questions.js";
 import { renderReport } from "./report.js";
+import { ELEMENTS, wantedCounts, wantedSizes } from "../pond/elements.js";
 
 const HOLD = 2000; // ms the button must be held, so small children don't wander in
 
@@ -8,10 +9,11 @@ const HOLD = 2000; // ms the button must be held, so small children don't wander
 const SWITCHES = TOPICS.flatMap(({ id, name }) => (id === "letter"
   ? [{ id: "letter:en", name: "English letters", script: "en" }, { id: "letter:bn", name: "Bangla letters", script: "bn" }]
   : [{ id, name }]));
-const NUMERIC = ["age", "bottle", "choices"];
+const NUMERIC = ["age", "bottle", "choices", "every"];
+const SIZE_NAMES = { small: "Small", normal: "Normal", large: "Large" };
 
 // The parents' settings: opened by holding the gear button.
-export function initParentPanel({ button, tip, panel, settings, speech, progress }) {
+export function initParentPanel({ button, tip, panel, settings, speech, progress, growth }) {
   let timer = 0, tipTimer = 0;
   const form = panel.querySelector("form");
   const topics = panel.querySelector("[data-topics]");
@@ -21,6 +23,32 @@ export function initParentPanel({ button, tip, panel, settings, speech, progress
 
   topics.innerHTML = SWITCHES.map((s) =>
     `<label class="switch"><input type="checkbox" name="topic" value="${s.id}"> ${s.name}</label>`).join("");
+
+  // one row for each kind of thing in the pond: how many, and how big
+  const grown = panel.querySelector("[data-growth]");
+  const options = (list) => list.map(([value, text]) => `<option value="${value}">${text}</option>`).join("");
+  panel.querySelector("[data-elements]").innerHTML = ELEMENTS.map(({ id, name, min, max }) => {
+    const amounts = max === 1 ? [[0, "Hidden"], [1, "Shown"]]
+      : Array.from({ length: max - min + 1 }, (_, i) => [min + i, min + i || "None"]);
+    return `<div class="element"><span>${name}</span>
+      <select name="count:${id}" aria-label="${name}: how many">${options(amounts)}</select>
+      <select name="size:${id}" aria-label="${name}: size">${options(Object.entries(SIZE_NAMES))}</select></div>`;
+  }).join("");
+
+  function showPond() {
+    const counts = wantedCounts(settings.counts), sizes = wantedSizes(settings.sizes), auto = settings.pondMode === "auto";
+    for (const { id } of ELEMENTS) {
+      form.elements["count:" + id].value = String(counts[id]);
+      form.elements["size:" + id].value = sizes[id];
+    }
+    for (const part of panel.querySelectorAll("[data-auto]")) part.hidden = !auto;
+    if (!auto) return;
+    const { here, total, next, after } = growth.status();
+    const name = next && ELEMENTS.find((e) => e.id === next).name;
+    grown.textContent = !settings.learning ? "Turn on the learning game: new things arrive as questions are answered."
+      : next ? `${here} of ${total} new things have arrived. Next: ${name}, after ${after} more right ${after === 1 ? "answer" : "answers"}.`
+        : "Everything has arrived.";
+  }
 
   // the voices installed for each language; the list can arrive late
   function listVoices() {
@@ -35,7 +63,8 @@ export function initParentPanel({ button, tip, panel, settings, speech, progress
 
   function show() {
     form.elements.learning.checked = settings.learning;
-    for (const name of ["age", "lang", "bottle", "choices", "rate"]) form.elements[name].value = String(settings[name]);
+    showPond();
+    for (const name of ["age", "lang", "bottle", "choices", "rate", "pondMode", "every"]) form.elements[name].value = String(settings[name]);
     for (const box of form.querySelectorAll("input[name=topic]")) {
       const script = SWITCHES.find((s) => s.id === box.value).script;
       const unused = !!script && !settings.languages.includes(script); // that language is off
@@ -88,6 +117,9 @@ export function initParentPanel({ button, tip, panel, settings, speech, progress
     if (name === "topic") {
       const others = settings.off.filter((id) => id !== value);
       settings.set("off", checked ? others : [...others, value]);
+    } else if (name.includes(":")) { // how many, or how big, one kind of thing is
+      const [what, id] = name.split(":"), key = what === "count" ? "counts" : "sizes";
+      settings.set(key, { ...settings[key], [id]: what === "count" ? Number(value) : value });
     } else if (name === "learning") {
       settings.set(name, checked);
     } else {
@@ -100,6 +132,12 @@ export function initParentPanel({ button, tip, panel, settings, speech, progress
   panel.querySelector("[data-reset]").addEventListener("click", () => {
     if (!window.confirm("Forget everything that has been learned?")) return;
     progress.reset();
+    show();
+  });
+  panel.querySelector("[data-regrow]").addEventListener("click", () => {
+    if (!window.confirm("Start again with an almost empty pond?")) return;
+    growth.restart();
+    settings.set("pondMode", "auto"); // tells the pond to show the change
     show();
   });
   panel.querySelector(".panel-close").addEventListener("click", close);
