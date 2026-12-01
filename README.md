@@ -37,8 +37,9 @@ The topics take turns; one of them is done in the pond itself ("Feed the koi thr
 - **Voice:** the device's own text-to-speech. A Bangla voice isn't installed on every device.
 - **Privacy:** settings and progress are saved on the device only.
 
-Artwork for animals, fruit and objects is [Microsoft Fluent Emoji](https://github.com/microsoft/fluentui-emoji)
-(3D style, MIT licence) in `public/art/`. Fish, flowers, leaves and food are painted by the app itself.
+Photographs of animals, fruit and objects are in `public/photos/`, from Wikimedia Commons. Their
+authors and licences are listed in [public/photos/credits.html](public/photos/credits.html), which the
+app links to; update it when changing pictures. Fish, flowers, leaves and food are painted by the app.
 
 ## Install as an app
 

@@ -1,5 +1,5 @@
 // The pictures in questions and answers, as HTML text. Three kinds:
-//   - 3D artwork for animals, fruit and things (see art.js)
+//   - photographs of animals, fruit and things (see art.js)
 //   - canvases painted with the pond's own art (see painted.js)
 //   - glossy shapes drawn as SVG
 import { ART } from "./art.js";
@@ -21,9 +21,9 @@ export const pellet = () => painted("pellet");
 export const bead = () => `<i class="bead" aria-hidden="true"></i>`;
 export const play = () => `<span class="play" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5Z"/></svg></span>`;
 
-// the picture for an emoji: 3D artwork where there is some
+// the picture for an emoji: a photograph where there is one
 export const emoji = (character) => (ART[character]
-  ? `<img class="art emoji" src="art/${ART[character]}.webp" alt="" draggable="false">`
+  ? `<img class="art emoji photo" src="photos/${ART[character]}.webp" alt="" draggable="false">`
   : `<span class="art emoji" aria-hidden="true">${character}</span>`);
 
 // the same picture, drawn larger or smaller

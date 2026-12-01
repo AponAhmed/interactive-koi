@@ -1,5 +1,5 @@
-// The English and Bangla alphabets. Each letter has a word to remember it by, and a picture
-// (an emoji). Letters are listed in teaching order; older children meet more of them.
+// The English and Bangla alphabets. Each letter has a word to remember it by, and a picture,
+// named by an emoji (art.js gives the photograph for it). Letters are listed in teaching order; older children meet more of them.
 
 // how many letters, from the start of the list, each age works on
 export const LETTERS_BY_AGE = {
@@ -13,7 +13,7 @@ export const ENGLISH = [
   ["F", "fish", "🐟"], ["G", "grapes", "🍇"], ["H", "hat", "🎩"], ["I", "ice cream", "🍨"], ["J", "juice", "🧃"],
   ["K", "kite", "🪁"], ["L", "lion", "🦁"], ["M", "mango", "🥭"], ["N", "nose", "👃"], ["O", "orange", "🍊"],
   ["P", "parrot", "🦜"], ["Q", "queen", "👸"], ["R", "rabbit", "🐰"], ["S", "sun", "🌞"], ["T", "tiger", "🐯"],
-  ["U", "umbrella", "☂️"], ["V", "violin", "🎻"], ["W", "watch", "⌚"], ["X", "X mark", "❎"], ["Y", "yo-yo", "🪀"],
+  ["U", "umbrella", "☂️"], ["V", "violin", "🎻"], ["W", "watch", "⌚"], ["X", "xylophone", "🎼"], ["Y", "yo-yo", "🪀"],
   ["Z", "zebra", "🦓"],
 ];
 

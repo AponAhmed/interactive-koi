@@ -53,7 +53,7 @@
 .overlay[hidden] { display: none; }
 .card {
   position: relative;
-  width: min(100%, 660px);
+  width: min(100%, 760px);
   max-height: 100%;
   overflow: auto;
   padding: clamp(14px, 3vmin, 28px);
@@ -106,6 +106,14 @@
 .quiz-picture .art.art-koi { height: auto; width: clamp(90px, 20vmin, 150px); transform: rotate(-14deg); }
 .quiz-picture .art-pellet { width: clamp(30px, 6vmin, 44px); height: clamp(30px, 6vmin, 44px); }
 .art { object-fit: contain; filter: drop-shadow(0 6px 6px rgba(40, 25, 0, .28)); }
+/* photographs fill their frame, with rounded corners */
+.art.photo { object-fit: cover; border-radius: 20px; filter: none; }
+.quiz-picture .art.photo:only-child { width: clamp(110px, 21vmin, 180px); height: clamp(110px, 21vmin, 180px); }
+.quiz-topic .art.photo { width: 30px; height: 30px; border-radius: 50%; }
+.choice:has(> .photo) { padding: 4px; }
+.choice > .art.photo { width: 100%; max-width: none; height: auto; aspect-ratio: 1; }
+.choice:has(> .sized) { padding: 6px; }
+.sized .art.photo { width: 100%; max-width: none; height: auto; aspect-ratio: 1; border-radius: 16px; box-shadow: 0 4px 10px rgba(60, 40, 0, .3); }
 .bead { display: inline-block; width: 15px; height: 15px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #FFC2BC, #E5322D 55%, #8E130F); }
 .quiz-picture .bead { width: clamp(28px, 6vmin, 44px); height: clamp(28px, 6vmin, 44px); }
 
@@ -233,6 +241,7 @@
 .report-practise { font-size: 14px; color: #FFE58A; }
 .note { margin-top: 12px; font-size: 14px; opacity: .85; }
 .note[hidden] { display: none; }
+.note a { color: inherit; }
 
 /* ---------- A task to do in the pond ---------- */
 .task {

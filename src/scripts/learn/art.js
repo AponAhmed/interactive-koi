@@ -1,5 +1,6 @@
-// Realistic 3D pictures for the emoji used in the lessons (Microsoft Fluent Emoji, MIT licence;
-// files in public/art/). An emoji without a picture here is shown as the device's own.
+// The photograph for each emoji used in the lessons. Files are in public/photos/, with their
+// authors and licences in public/photos/credits.html. An emoji without a photo is shown
+// as the device's own.
 export const ART = {
   "🐶": "dog",
   "🐱": "cat",
@@ -41,7 +42,7 @@ export const ART = {
   "☂️": "umbrella",
   "🎻": "violin",
   "⌚": "watch",
-  "❎": "x-mark",
+  "🎼": "xylophone",
   "🪀": "yo-yo",
   "🦓": "zebra",
   "🐍": "snake",
@@ -56,7 +57,6 @@ export const ART = {
   "🌙": "moon",
   "🚢": "ship",
   "🧺": "basket",
-  "👨": "man",
   "🍅": "tomato",
   "👄": "mouth",
   "🥚": "egg",
