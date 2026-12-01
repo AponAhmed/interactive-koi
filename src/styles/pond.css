@@ -12,6 +12,14 @@
 .layer { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 .layer-shadow { opacity: .9; } /* soft because it is drawn at low resolution */
 
+/* ---------- Stones and grass on the bed, placed by scripts/bed/bed.js ---------- */
+.bed { overflow: hidden; isolation: isolate; } /* grass and a held stone stay under the water */
+.bed-item { position: absolute; left: 0; top: 0; }
+.bed-item canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.bed-shells { z-index: 1; } /* shells lie on the stones, and blades reach over both */
+.bed-grass { z-index: 2; }
+.bed-item.is-held { z-index: 3; }
+
 /* ---------- Turtles, below the koi; placed by scripts/turtle/turtles.js ---------- */
 .turtles { overflow: hidden; }
 .turtles canvas { position: absolute; left: 0; top: 0; will-change: transform; }

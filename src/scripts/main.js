@@ -11,7 +11,6 @@ import { createSpeech } from "./audio/speech.js";
 import { createSettings, RATES } from "./learn/settings.js";
 import { createLessons } from "./learn/lessons.js";
 import { createGrowth } from "./pond/growth.js";
-import { createArrival } from "./ui/arrival.js";
 import { KOI } from "./koi.js";
 
 const $ = (id) => document.getElementById(id);
@@ -41,7 +40,6 @@ window.addEventListener("pointerup", () => speech.unlock(), { once: true });
 for (const type of ["pointerup", "keydown"]) window.addEventListener(type, () => sound.unlock());
 
 const growth = createGrowth(settings);
-const arrival = createArrival({ banner: $("arrival"), settings });
 const POND_SETTINGS = ["pondMode", "every", "counts", "sizes"];
 settings.onChange((key) => { if (POND_SETTINGS.includes(key)) pond?.arrange(growth.current()); });
 
@@ -53,7 +51,6 @@ function solved() {
   setTimeout(() => {
     pond?.arrange(growth.current(), newcomer);
     sound.magic();
-    arrival.show(newcomer);
   }, 900);
 }
 
@@ -81,6 +78,7 @@ createPond({
   surfaceCanvas: $("surface-canvas"),
   gardenCanvas: $("garden-canvas"),
   turtleLayer: $("turtles"),
+  bedLayer: $("bed"),
   minnowCanvas: $("minnow-canvas"),
   sprites: KOI,
   onEat: () => sound.sip(),

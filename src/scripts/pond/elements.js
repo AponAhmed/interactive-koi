@@ -1,21 +1,24 @@
 // The things in the pond that a parent can change, and the order they arrive in auto mode.
 import { MOST_FISH } from "../fish/constants.js";
 
-// `normal` is how many there are unless a parent chooses; `title` is shown when one arrives
+// `normal` is how many there are unless a parent chooses
 export const ELEMENTS = [
-  { id: "koi", name: "Koi", min: 1, max: MOST_FISH, normal: MOST_FISH, title: { en: "A new fish!", bn: "নতুন একটা মাছ!" } },
-  { id: "turtles", name: "Turtles", min: 0, max: 4, normal: 2, title: { en: "A turtle!", bn: "একটা কচ্ছপ!" } },
-  { id: "minnows", name: "Tiny fish (shoals)", min: 0, max: 3, normal: 3, title: { en: "Little fish!", bn: "ছোট ছোট মাছ!" } },
-  { id: "pads", name: "Lily pad groups", min: 0, max: 3, normal: 3, title: { en: "Water lilies!", bn: "শাপলা!" } },
-  { id: "hyacinths", name: "Water hyacinths", min: 0, max: 5, normal: 5, title: { en: "A water hyacinth!", bn: "কচুরিপানা!" } },
-  { id: "branches", name: "Leafy branches", min: 0, max: 1, normal: 1, title: { en: "A leafy branch!", bn: "পাতার ডাল!" } },
+  { id: "koi", name: "Koi", min: 1, max: MOST_FISH, normal: MOST_FISH },
+  { id: "turtles", name: "Turtles", min: 0, max: 4, normal: 2 },
+  { id: "minnows", name: "Tiny fish (shoals)", min: 0, max: 3, normal: 3 },
+  { id: "pads", name: "Lily pad groups", min: 0, max: 3, normal: 3 },
+  { id: "hyacinths", name: "Water hyacinths", min: 0, max: 5, normal: 5 },
+  { id: "branches", name: "Leafy branches", min: 0, max: 1, normal: 1 },
+  { id: "grass", name: "Underwater grass", min: 0, max: 10, normal: 6 },
+  { id: "stones", name: "Stone groups", min: 0, max: 5, normal: 4 },
+  { id: "shells", name: "Shells and starfish", min: 0, max: 10, normal: 7 },
 ];
 export const SIZES = { small: 0.75, normal: 1, large: 1.3 };
 export const MODES = ["manual", "auto"];
 export const EVERY = [1, 2, 3, 5]; // right answers for each new thing, in auto mode
 
-const START = { koi: 2, pads: 1 };  // what auto mode begins with
-const ORDER = ["minnows", "hyacinths", "turtles", "koi", "pads", "branches"]; // then these in turn
+const START = { koi: 2, pads: 1, grass: 2, stones: 1, shells: 1 }; // what auto mode begins with
+const ORDER = ["minnows", "hyacinths", "turtles", "koi", "pads", "branches", "grass", "stones", "shells"]; // then these in turn
 
 // saved choices are checked, so old or damaged data can't break the pond
 export const wantedCounts = (saved = {}) => Object.fromEntries(ELEMENTS.map(({ id, min, max, normal }) =>

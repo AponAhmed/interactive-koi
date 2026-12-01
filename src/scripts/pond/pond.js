@@ -8,6 +8,7 @@ import { drawMouth } from "../effects/mouth.js";
 import { createGarden } from "../garden/garden.js";
 import { createTurtles } from "../turtle/turtles.js";
 import { createMinnows } from "../minnows/minnows.js";
+import { createBed } from "../bed/bed.js";
 import { createSpeedWatcher } from "./quality.js";
 import { SIZES } from "./elements.js";
 import { clamp } from "../utils/math.js";
@@ -18,9 +19,9 @@ import { pixelRatio } from "../utils/resolution.js";
 const FRAME_MS = 1000 / 60; // don't draw faster than this on 120 Hz+ screens
 const GARDEN_STEP = 1 / 30; // plants move slowly, so 30 redraws a second is plenty
 
-// Stack, bottom to top: shadows (low resolution), turtles, tiny fish, koi, surface (pellets, ripples), plants.
+// Stack, bottom to top: stones and grass, shadows (low resolution), turtles, tiny fish, koi, surface (pellets, ripples), plants.
 // How sharp they are drawn depends on the screen: see utils/resolution.js.
-export async function createPond({ fishCanvas, shadowCanvas, surfaceCanvas, gardenCanvas, turtleLayer, minnowCanvas, sprites = [], onEat, onBump, onProgress, isHungry = () => false, arrangement }) {
+export async function createPond({ fishCanvas, shadowCanvas, surfaceCanvas, gardenCanvas, turtleLayer, minnowCanvas, bedLayer, sprites = [], onEat, onBump, onProgress, isHungry = () => false, arrangement }) {
   const images = sprites.length ? await loadSprites(sprites, onProgress) : [];
   const sctx = surfaceCanvas.getContext("2d");
   const gctx = gardenCanvas.getContext("2d");
@@ -33,6 +34,7 @@ export async function createPond({ fishCanvas, shadowCanvas, surfaceCanvas, gard
   const ripples = createRipples(view);
   const food = createFood(view, bubbles);
   const garden = createGarden({ onBump });
+  const bed = createBed({ layer: bedLayer, view });
   const turtles = createTurtles({ layer: turtleLayer, view, onSurface: breathe });
   const minnows = createMinnows({ canvas: minnowCanvas, view });
 
@@ -50,6 +52,7 @@ export async function createPond({ fishCanvas, shadowCanvas, surfaceCanvas, gard
     gctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     gardenWait = GARDEN_STEP; // resizing wipes the canvas: redraw at once
     renderer.resize(W, H, dpr);
+    bed.resize();
     school.resize(prevW, prevH);
     turtles.resize(prevW, prevH);
     minnows.resize(prevW, prevH);
@@ -66,6 +69,8 @@ export async function createPond({ fishCanvas, shadowCanvas, surfaceCanvas, gard
       minnows: minnows.arrange(counts.minnows, size.minnows, arriving === "minnows"),
     };
     garden.arrange(counts, size);
+    const onBed = bed.arrange(counts, size, arriving);
+    if (onBed) came[arriving] = onBed;
     gardenWait = GARDEN_STEP;
     if (!arriving) return;
     const at = came[arriving] ?? garden.newest(arriving);
@@ -142,6 +147,7 @@ export async function createPond({ fishCanvas, shadowCanvas, surfaceCanvas, gard
 
     school.swim(dt, food.list, slow, onEat, isHungry());
     turtles.update(dt, slow);
+    bed.update(dt, slow);
     minnows.update(dt, bigThings(), slow);
     food.update(dt, school.fish, slow);
     bubbles.update(dt);
@@ -182,10 +188,12 @@ export async function createPond({ fishCanvas, shadowCanvas, surfaceCanvas, gard
 
   return {
     feed, scare, celebrate, arrange,
+    // floating plants lie on top of everything; stones and grass on the bed lie under it all
     grab: (x, y) => garden.grab(x, y),
-    drag: (plant, x, y) => garden.move(plant, x, y),
-    release: (plant) => garden.release(plant),
+    grabBed: (x, y) => bed.grab(x, y),
+    drag: (thing, x, y) => (thing.el ? bed : garden).move(thing, x, y),
+    release: (thing) => (thing.el ? bed : garden).release(thing),
     // what a tap here would act on
-    under: (x, y) => (garden.find(x, y) ? "plant" : school.fishAt(x, y) || turtles.at(x, y) ? "fish" : "water"),
+    under: (x, y) => (garden.find(x, y) ? "plant" : school.fishAt(x, y) || turtles.at(x, y) ? "fish" : bed.find(x, y) ? "plant" : "water"),
   };
 }

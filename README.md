@@ -15,6 +15,7 @@ npm run preview  # serve the built files
 | `src/scripts/fish/` | Koi movement, collisions and drawing |
 | `src/scripts/turtle/` | Turtle painting and swimming |
 | `src/scripts/minnows/` | Shoals of tiny fish |
+| `src/scripts/bed/` | Stones, shells and underwater grass |
 | `src/scripts/effects/` | Food, bubbles, ripples and mouths |
 | `src/scripts/garden/` | Lily pads, water hyacinths and branches |
 | `src/scripts/background/` | Pond floor and the moving light |
@@ -46,8 +47,9 @@ app links to; update it when changing pictures. Fish, flowers, leaves and food a
 ## The pond
 
 Under **Pond** in the parents' settings, choose how many koi, turtles, shoals of tiny fish, lily pad
-groups, hyacinths and branches there are, and their size. In **Auto** mode the pond starts with two
-koi and one group of lily pads, and one more thing arrives after every few right answers, up to the
+groups, hyacinths, branches, underwater grass tufts, stone groups, and shells and starfish there are, and their size. Stones,
+shells and grass can be dragged, and stay where they are put. In **Auto** mode the pond starts with two koi, one
+group of lily pads and a little grass, a few stones and a starfish, and one more thing arrives after every few right answers, up to the
 chosen numbers. The order is in [src/scripts/pond/elements.js](src/scripts/pond/elements.js).
 
 ## Install as an app

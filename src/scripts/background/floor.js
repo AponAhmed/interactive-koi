@@ -1,7 +1,9 @@
 import { rand } from "../utils/math.js";
 import { pondScale } from "../utils/scale.js";
+import { paintSand } from "./sand.js";
 
-// Pond floor, as in koi-pond.html: teal water that darkens outward, pebbles and a vignette.
+// Pond floor, as in koi-pond.html: teal water that darkens outward, pebbles and a vignette,
+// with patches of sand.
 // It never moves, so it is painted only when the window changes size.
 const WATER = ["#1F7276", "#0F4C53", "#05262C"]; // centre -> edge
 
@@ -21,6 +23,7 @@ export function initFloor(canvas) {
     ctx.fillRect(0, 0, W, H);
 
     const unit = pondScale(W, H);
+    paintSand(ctx, W, H, unit);
     const pebbles = Math.floor((W * H) / (2500 * unit * unit));
     for (let i = 0; i < pebbles; i++) {
       const r = rand(1.5, 7) * unit;
@@ -38,5 +41,7 @@ export function initFloor(canvas) {
   }
 
   paint();
-  window.addEventListener("resize", paint);
+  // painting the sand takes a moment, so wait until the size stops changing
+  let waiting = 0;
+  window.addEventListener("resize", () => { clearTimeout(waiting); waiting = setTimeout(paint, 150); });
 }
