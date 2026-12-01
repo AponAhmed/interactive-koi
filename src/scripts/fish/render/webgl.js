@@ -79,8 +79,11 @@ export function createGL(canvas, sprites) {
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
     return t;
   };
-  const textures = sprites.map((s) => upload(s.canvas));
-  const shadows = sprites.map((s) => upload(s.shadow)); // already blurred
+  const textures = [], shadows = [];
+  for (const s of sprites) { // one pair for each picture, however many koi share it
+    textures[s.index] ??= upload(s.canvas);
+    shadows[s.index] ??= upload(s.shadow); // already blurred
+  }
   if (gl.getError() !== gl.NO_ERROR) return null;
 
   return {

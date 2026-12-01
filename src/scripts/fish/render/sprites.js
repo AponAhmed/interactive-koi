@@ -15,10 +15,12 @@ function paintShadow(source) {
 }
 
 // Load sprite images and copy each into a power-of-two canvas so mipmaps work everywhere.
-export function loadSprites(list, onProgress) {
+// A picture listed more than once is loaded once; its entries share it.
+export async function loadSprites(list, onProgress) {
+  const sources = [...new Set(list.map((item) => item.src))];
   let done = 0;
-  const tick = () => onProgress && onProgress(++done / list.length);
-  return Promise.all(list.map((item, index) => new Promise((resolve) => {
+  const tick = () => onProgress && onProgress(++done / sources.length);
+  const load = (src) => new Promise((resolve) => {
     const img = new Image();
     img.onload = () => {
       tick();
@@ -26,9 +28,12 @@ export function loadSprites(list, onProgress) {
       const c = document.createElement("canvas");
       c.width = w; c.height = w / 2;
       c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
-      resolve({ canvas: c, shadow: paintShadow(c), aspect: img.naturalHeight / img.naturalWidth, index });
+      resolve({ src, canvas: c, shadow: paintShadow(c), aspect: img.naturalHeight / img.naturalWidth });
     };
-    img.onerror = () => { tick(); console.warn("Koi sprite failed to load:", item.src); resolve(null); };
-    img.src = item.src;
-  }))).then((r) => r.filter(Boolean).map((s, i) => ({ ...s, index: i })));
+    img.onerror = () => { tick(); console.warn("Koi sprite failed to load:", src); resolve(null); };
+    img.src = src;
+  });
+  const loaded = (await Promise.all(sources.map(load))).filter(Boolean);
+  loaded.forEach((sprite, index) => { sprite.index = index; });
+  return list.map((item) => loaded.find((s) => s.src === item.src)).filter(Boolean);
 }

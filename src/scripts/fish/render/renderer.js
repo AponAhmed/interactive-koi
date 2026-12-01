@@ -21,6 +21,8 @@ export function createFishRenderer({ fishCanvas, shadowCanvas, surface, sprites 
     if (!glShadow || !glFish) painted = [];
   }
   const useGL = painted.length > 0;
+  // the graphics card has its own copy of the pictures now, so these can be let go
+  if (useGL) for (const s of painted) s.canvas.width = s.shadow.width = 0;
   // if WebGL already claimed the shadow canvas but the fish canvas failed, skip shadows
   const sctx = useGL || glShadow ? null : shadowCanvas.getContext("2d");
 

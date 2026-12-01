@@ -9,12 +9,14 @@ const SHARES = [1, 0.74, 0.86, 0.64]; // each turtle as a share of the biggest
 const SHADOW_RES = 0.3;       // canvas pixels per turtle unit: a blurred shadow needs few
 const SHADOW_BLUR = 7;        // in turtle units
 const RISEN = 0.14;           // how much bigger a turtle looks at the surface
+const PAINT_STEP = 1 / 30;    // legs move slowly: this often is enough to repaint them
 
 // `layer` is the element to put them in; `view` holds the screen size and scale
 export function createTurtles({ layer, view, onSurface }) {
   let turtles = [];
   let wanted = 2, scale = 1; // how many turtles to show, and how big
   let ready = false;
+  let unpainted = 0; // seconds since the turtles were last repainted
 
   const canvas = (name) => {
     const c = document.createElement("canvas");
@@ -111,10 +113,13 @@ export function createTurtles({ layer, view, onSurface }) {
   }
 
   function update(dt, slow) {
+    unpainted += dt;
+    const due = unpainted >= PAINT_STEP - 0.004;
+    if (due) unpainted = 0;
     for (const t of turtles) {
       swim(t, dt, view.W, view.H, turtles, slow, onSurface);
-      paint(t);
-      place(t);
+      if (due) paint(t);
+      place(t); // the browser moves the painted canvas smoothly
     }
   }
 
