@@ -19,10 +19,11 @@ export function initInput({ element: pondEl, hint, sound, getPond, onWater }) {
       pondEl.setPointerCapture(e.pointerId);
       pondEl.style.cursor = "grabbing";
       sound.pick();
-    } else if (pond.scare(x, y)) {
-      sound.flee();
     } else {
-      onWater(x, y);
+      const hit = pond.scare(x, y);
+      if (hit === "koi") sound.fishTap();
+      else if (hit) sound.flee();
+      else onWater(x, y);
     }
   });
   pondEl.addEventListener("pointermove", (e) => {

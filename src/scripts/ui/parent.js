@@ -50,6 +50,24 @@ export function initParentPanel({ button, tip, panel, settings, speech, progress
         : "Everything has arrived.";
   }
 
+  // under each section's title, what is chosen in it
+  function showSummaries() {
+    const say = (id, text) => { panel.querySelector(`[data-sum="${id}"]`).textContent = text; };
+    const counts = wantedCounts(settings.counts);
+    const many = (n, one, more) => `${n} ${n === 1 ? one : more}`;
+    if (settings.pondMode === "auto") {
+      const { here, total } = growth.status();
+      say("pond", `Auto · ${here} of ${total} arrived`);
+    } else {
+      say("pond", `${counts.koi} koi · ${many(counts.turtles, "turtle", "turtles")}`);
+    }
+    const boxes = [...form.querySelectorAll("input[name=topic]:not(:disabled)")], on = boxes.filter((b) => b.checked).length;
+    say("topics", on === boxes.length ? "All on" : `${on} of ${boxes.length} on`);
+    say("level", `${settings.choices ? `${settings.choices} choices` : "Choices by age"} · ${settings.bottle} pellets`);
+    say("voice", settings.rate === "slow" ? "Slow speed" : "Normal speed");
+    say("learned", many(progress.solved, "question answered", "questions answered"));
+  }
+
   // the voices installed for each language; the list can arrive late
   function listVoices() {
     for (const [lang, key] of [["en", "voiceEn"], ["bn", "voiceBn"]]) {
@@ -75,6 +93,7 @@ export function initParentPanel({ button, tip, panel, settings, speech, progress
     solved.textContent = progress.solved;
     voiceNote.hidden = speech.has("bn") || settings.lang === "en";
     renderReport(report, { settings, progress });
+    showSummaries();
   }
   function open() {
     tip.hidden = true;
@@ -140,6 +159,12 @@ export function initParentPanel({ button, tip, panel, settings, speech, progress
     settings.set("pondMode", "auto"); // tells the pond to show the change
     show();
   });
+  // a section that opens is brought into view
+  for (const section of panel.querySelectorAll("details")) {
+    section.addEventListener("toggle", () => {
+      if (section.open) setTimeout(() => section.scrollIntoView({ block: "nearest", behavior: "smooth" }), 320);
+    });
+  }
   panel.querySelector(".panel-close").addEventListener("click", close);
   panel.addEventListener("click", (e) => { if (e.target === panel) close(); });
   panel.addEventListener("keydown", (e) => { if (e.key === "Escape") close(); });

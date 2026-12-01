@@ -32,13 +32,16 @@ let pond = null; // ready once the koi images have loaded
 const settings = createSettings();
 const speech = createSpeech({
   enabled: () => sound.on,
+  onTalking: (talking) => sound.hush(talking),
   options: () => ({ rate: RATES[settings.rate], voices: { en: settings.voiceEn, bn: settings.voiceBn } }),
 });
 $("sound").addEventListener("click", () => { if (!sound.on) speech.stop(); });
 window.addEventListener("pointerup", () => speech.unlock(), { once: true });
+// any first touch or key starts the sound, the background included
+for (const type of ["pointerup", "keydown"]) window.addEventListener(type, () => sound.unlock());
 
 const growth = createGrowth(settings);
-const arrival = createArrival({ banner: $("arrival"), settings, speech });
+const arrival = createArrival({ banner: $("arrival"), settings });
 const POND_SETTINGS = ["pondMode", "every", "counts", "sizes"];
 settings.onChange((key) => { if (POND_SETTINGS.includes(key)) pond?.arrange(growth.current()); });
 
@@ -49,7 +52,7 @@ function solved() {
   if (!newcomer) return;
   setTimeout(() => {
     pond?.arrange(growth.current(), newcomer);
-    sound.pick();
+    sound.magic();
     arrival.show(newcomer);
   }, 900);
 }

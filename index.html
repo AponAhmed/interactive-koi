@@ -135,8 +135,13 @@
             <label><input type="radio" name="lang" value="both"><span>Both</span></label>
           </div>
         </fieldset>
-        <details>
-          <summary>Pond</summary>
+        <details class="section" name="settings">
+          <summary>
+            <span class="section-icon" style="--tint: #5FD3C4"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 12c.94-3.46 4.94-6 8.5-6 3.56 0 6.06 2.54 7 6-.94 3.47-3.44 6-7 6s-7.56-2.53-8.5-6Z"/><path d="M18 12v.5"/><path d="M7 10.67C7 8 5.58 5.97 2.73 5.5c-1 1.5-1 5 .23 6.5-1.24 1.5-1.24 5-.23 6.5C5.58 18.03 7 16 7 13.33"/></svg></span>
+            <span class="section-text"><b>Pond</b><small data-sum="pond"></small></span>
+            <svg class="icon section-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+          </summary>
+          <div class="section-body">
           <fieldset>
             <legend>What is in the pond</legend>
             <div class="options">
@@ -157,13 +162,25 @@
           <button class="text-button" type="button" data-auto data-regrow>Start the pond again</button>
           <p class="note" data-auto>In auto mode, the numbers below are the most the pond will grow to.</p>
           <div data-elements></div>
+          </div>
         </details>
-        <details>
-          <summary>Topics</summary>
+        <details class="section" name="settings">
+          <summary>
+            <span class="section-icon" style="--tint: #FFD21F"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 7v14"/><path d="M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z"/></svg></span>
+            <span class="section-text"><b>Topics</b><small data-sum="topics"></small></span>
+            <svg class="icon section-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+          </summary>
+          <div class="section-body">
           <div class="topics" data-topics></div>
+          </div>
         </details>
-        <details>
-          <summary>Difficulty and food</summary>
+        <details class="section" name="settings">
+          <summary>
+            <span class="section-icon" style="--tint: #FF9F5A"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 4h-7"/><path d="M10 4H3"/><path d="M21 12h-9"/><path d="M8 12H3"/><path d="M21 20h-5"/><path d="M12 20H3"/><path d="M14 2v4"/><path d="M8 10v4"/><path d="M16 18v4"/></svg></span>
+            <span class="section-text"><b>Difficulty and food</b><small data-sum="level"></small></span>
+            <svg class="icon section-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+          </summary>
+          <div class="section-body">
         <fieldset>
           <legend>Answers to choose from</legend>
           <div class="options">
@@ -181,9 +198,15 @@
             <label><input type="radio" name="bottle" value="18"><span>18</span></label>
           </div>
         </fieldset>
+          </div>
         </details>
-        <details>
-          <summary>Voice</summary>
+        <details class="section" name="settings">
+          <summary>
+            <span class="section-icon" style="--tint: #9CC4FF"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M11 4.702a.705.705 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298z"/><path d="M16 9a5 5 0 0 1 0 6"/><path d="M19.364 18.364a9 9 0 0 0 0-12.728"/></svg></span>
+            <span class="section-text"><b>Voice</b><small data-sum="voice"></small></span>
+            <svg class="icon section-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+          </summary>
+          <div class="section-body">
         <fieldset>
           <legend>Speaking speed</legend>
           <div class="options">
@@ -195,13 +218,20 @@
           <label class="select">Bangla voice <select name="voiceBn"></select></label>
           <p class="note" data-voice-note hidden>This device has no Bangla voice, so Bangla is shown on screen and questions are spoken in English only. You can add one in the device's text-to-speech settings.</p>
           <button class="text-button" type="button" data-test-voice>Test voice</button>
+          </div>
         </details>
       </form>
-      <details>
-        <summary>What has been learned</summary>
+      <details class="section" name="settings">
+          <summary>
+            <span class="section-icon" style="--tint: #8BE36B"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3v16a2 2 0 0 0 2 2h16"/><path d="M18 17V9"/><path d="M13 17V5"/><path d="M8 17v-3"/></svg></span>
+            <span class="section-text"><b>What has been learned</b><small data-sum="learned"></small></span>
+            <svg class="icon section-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+          </summary>
+          <div class="section-body">
         <p class="note">Questions answered: <span data-solved>0</span>. "Learned" means right at the first try twice running.</p>
         <ul class="report" data-report></ul>
         <button class="text-button" type="button" data-reset>Reset progress</button>
+        </div>
       </details>
       <p class="note">Everything stays on this device. <a href="photos/credits.html" target="_blank" rel="noopener">Picture credits</a></p>
     </div>

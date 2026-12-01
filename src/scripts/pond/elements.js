@@ -1,14 +1,14 @@
 // The things in the pond that a parent can change, and the order they arrive in auto mode.
 import { MOST_FISH } from "../fish/constants.js";
 
-// `normal` is how many there are unless a parent chooses; `says` is spoken when one arrives
+// `normal` is how many there are unless a parent chooses; `title` is shown when one arrives
 export const ELEMENTS = [
-  { id: "koi", name: "Koi", min: 1, max: MOST_FISH, normal: MOST_FISH, says: { en: "A new fish!", bn: "নতুন একটা মাছ!" } },
-  { id: "turtles", name: "Turtles", min: 0, max: 4, normal: 2, says: { en: "A turtle!", bn: "একটা কচ্ছপ!" } },
-  { id: "minnows", name: "Tiny fish (shoals)", min: 0, max: 3, normal: 3, says: { en: "Little fish!", bn: "ছোট ছোট মাছ!" } },
-  { id: "pads", name: "Lily pad groups", min: 0, max: 3, normal: 3, says: { en: "Water lilies!", bn: "শাপলা!" } },
-  { id: "hyacinths", name: "Water hyacinths", min: 0, max: 5, normal: 5, says: { en: "A water hyacinth!", bn: "কচুরিপানা!" } },
-  { id: "branches", name: "Leafy branches", min: 0, max: 1, normal: 1, says: { en: "A leafy branch!", bn: "পাতার ডাল!" } },
+  { id: "koi", name: "Koi", min: 1, max: MOST_FISH, normal: MOST_FISH, title: { en: "A new fish!", bn: "নতুন একটা মাছ!" } },
+  { id: "turtles", name: "Turtles", min: 0, max: 4, normal: 2, title: { en: "A turtle!", bn: "একটা কচ্ছপ!" } },
+  { id: "minnows", name: "Tiny fish (shoals)", min: 0, max: 3, normal: 3, title: { en: "Little fish!", bn: "ছোট ছোট মাছ!" } },
+  { id: "pads", name: "Lily pad groups", min: 0, max: 3, normal: 3, title: { en: "Water lilies!", bn: "শাপলা!" } },
+  { id: "hyacinths", name: "Water hyacinths", min: 0, max: 5, normal: 5, title: { en: "A water hyacinth!", bn: "কচুরিপানা!" } },
+  { id: "branches", name: "Leafy branches", min: 0, max: 1, normal: 1, title: { en: "A leafy branch!", bn: "পাতার ডাল!" } },
 ];
 export const SIZES = { small: 0.75, normal: 1, large: 1.3 };
 export const MODES = ["manual", "auto"];

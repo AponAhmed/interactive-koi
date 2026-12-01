@@ -3,7 +3,8 @@
 const TAGS = { en: ["en-US", "en-GB", "en-IN"], bn: ["bn-BD", "bn-IN"] };
 
 // options() gives the chosen speed and voice names: { rate, voices: { en, bn } }
-export function createSpeech({ enabled, options = () => ({}) }) {
+// onTalking(true or false) is told when speaking starts and when it is all over.
+export function createSpeech({ enabled, options = () => ({}), onTalking = () => {} }) {
   const synth = window.speechSynthesis;
   let voices = [], primed = false;
   const listeners = [];
@@ -37,7 +38,7 @@ export function createSpeech({ enabled, options = () => ({}) }) {
     onVoices(listener) { listeners.push(listener); },
     // true when words in this language will actually be heard
     hears: (lang) => enabled() && has(lang),
-    stop() { synth?.cancel(); },
+    stop() { synth?.cancel(); onTalking(false); },
     // iPhones only allow speech that was first started by a tap
     unlock() {
       if (!synth || primed) return;
@@ -48,6 +49,8 @@ export function createSpeech({ enabled, options = () => ({}) }) {
     say(words, languages) {
       if (!synth || !enabled()) return;
       synth.cancel();
+      onTalking(false);
+      let latest = null; // the last line: when it ends, the speaking is over
       // skip a language with no voice (another voice would only garble it), but never stay
       // silent: a small child can't read the question
       const speakable = languages.filter(has);
@@ -58,8 +61,11 @@ export function createSpeech({ enabled, options = () => ({}) }) {
         line.lang = voice?.lang ?? TAGS[lang][0];
         line.rate = options().rate ?? 0.85; // a little slow and bright, for small ears
         line.pitch = 1.15;
+        line.onstart = () => onTalking(true);
+        latest = line;
         synth.speak(line);
       }
+      if (latest) latest.onend = latest.onerror = () => onTalking(false);
     },
   };
 }

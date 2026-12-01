@@ -103,15 +103,15 @@ export async function createPond({ fishCanvas, shadowCanvas, surfaceCanvas, gard
     if (!reducedMotion.matches) bubbles.burst(x, y, t.len * 0.12);
   }
 
-  // tapping a koi sends it darting off, and a turtle paddling away
+  // tapping a koi sends it darting off, and a turtle paddling away; returns which was hit
   function scare(x, y) {
     // the koi swim above, so they are touched first
     const koi = school.scare(x, y), hit = koi || turtles.scare(x, y);
-    if (!hit) return false;
+    if (!hit) return null;
     minnows.scatter(x, y);
     const size = koi ? koi.width : hit.len * 0.12;
     if (!reducedMotion.matches) { bubbles.burst(x, y, size * 2); bubbles.burst(x, y, size * 3); }
-    return true;
+    return koi ? "koi" : "turtle";
   }
 
   // a right answer: two koi leap for joy

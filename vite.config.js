@@ -25,7 +25,7 @@ export default defineConfig({
       },
       workbox: {
         // saved on the first visit
-        globPatterns: ["**/*.{html,js,css,png,webp}"],
+        globPatterns: ["**/*.{html,js,css,png,webp,mp3}"],
         cleanupOutdatedCaches: true,
         navigateFallbackDenylist: [/photos\//], // the credits page is a page of its own
         // the web font is saved the first time it is used
