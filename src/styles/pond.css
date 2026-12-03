@@ -27,3 +27,5 @@
 
 /* ---------- Light on the water, drawn by scripts/background/light.js ---------- */
 .layer-light { mix-blend-mode: screen; }
+/* blending a whole screen is heavy work for a phone: lay the light on plainly instead */
+.is-saver .layer-light { mix-blend-mode: normal; opacity: .8; }

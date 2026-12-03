@@ -52,6 +52,12 @@ shells and grass can be dragged, and stay where they are put. In **Auto** mode t
 group of lily pads and a little grass, a few stones and a starfish, and one more thing arrives after every few right answers, up to the
 chosen numbers. The order is in [src/scripts/pond/elements.js](src/scripts/pond/elements.js).
 
+## Warmth and battery
+
+On touch screens the pond draws 30 frames a second instead of 60, at slightly lower sharpness, and
+20 after a minute without a touch. Parents can choose **Smoothest** or **Keep cool** under **Pond**.
+The numbers are in [src/scripts/pond/pace.js](src/scripts/pond/pace.js).
+
 ## Install as an app
 
 The built site is a Progressive Web App: the page offers to install it (a card on the first visit and

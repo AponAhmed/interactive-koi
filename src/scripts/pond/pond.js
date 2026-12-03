@@ -10,14 +10,15 @@ import { createTurtles } from "../turtle/turtles.js";
 import { createMinnows } from "../minnows/minnows.js";
 import { createBed } from "../bed/bed.js";
 import { createSpeedWatcher } from "./quality.js";
+import { pace } from "./pace.js";
 import { SIZES } from "./elements.js";
 import { clamp } from "../utils/math.js";
 import { pondScale } from "../utils/scale.js";
 import { reducedMotion } from "../utils/motion.js";
 import { pixelRatio } from "../utils/resolution.js";
 
-const FRAME_MS = 1000 / 60; // don't draw faster than this on 120 Hz+ screens
-const GARDEN_STEP = 1 / 30; // plants move slowly, so 30 redraws a second is plenty
+// plants move slowly, so they are redrawn less often than the rest: seconds between redraws
+const gardenStep = () => (pace.saving ? 1 / 15 : 1 / 30);
 
 // Stack, bottom to top: stones and grass, shadows (low resolution), turtles, tiny fish, koi, surface (pellets, ripples), plants.
 // How sharp they are drawn depends on the screen: see utils/resolution.js.
@@ -38,19 +39,20 @@ export async function createPond({ fishCanvas, shadowCanvas, surfaceCanvas, gard
   const turtles = createTurtles({ layer: turtleLayer, view, onSurface: breathe });
   const minnows = createMinnows({ canvas: minnowCanvas, view });
 
-  let low = false, gardenWait = GARDEN_STEP, surfaceUsed = true;
+  let low = false, gardenWait = Infinity, surfaceUsed = true; // Infinity: draw the garden at once
   let last = performance.now(), raf = 0;
 
   function resize() {
     const r = surfaceCanvas.getBoundingClientRect();
     const prevW = view.W, prevH = view.H;
-    const W = r.width, H = r.height, dpr = pixelRatio(W, H, low);
+    const W = r.width, H = r.height, dpr = pixelRatio(W, H, low, pace.saving);
+    surfaceCanvas.parentElement.classList.toggle("is-saver", pace.saving);
     const unit = pondScale(W, H);
     Object.assign(view, { W, H, dpr, unit, small: clamp(unit, 0.7, 2) });
     for (const c of [surfaceCanvas, gardenCanvas]) { c.width = Math.round(W * dpr); c.height = Math.round(H * dpr); }
     sctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     gctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    gardenWait = GARDEN_STEP; // resizing wipes the canvas: redraw at once
+    gardenWait = Infinity; // resizing wipes the canvas: redraw at once
     renderer.resize(W, H, dpr);
     bed.resize();
     school.resize(prevW, prevH);
@@ -71,7 +73,7 @@ export async function createPond({ fishCanvas, shadowCanvas, surfaceCanvas, gard
     garden.arrange(counts, size);
     const onBed = bed.arrange(counts, size, arriving);
     if (onBed) came[arriving] = onBed;
-    gardenWait = GARDEN_STEP;
+    gardenWait = Infinity;
     if (!arriving) return;
     const at = came[arriving] ?? garden.newest(arriving);
     if (!at) return;
@@ -138,8 +140,9 @@ export async function createPond({ fishCanvas, shadowCanvas, surfaceCanvas, gard
 
   function frame(now) {
     raf = requestAnimationFrame(frame);
-    if (now - last < FRAME_MS - 4) return;
-    watchSpeed((now - last) / 1000);
+    const rate = pace.rate;
+    if (now - last < 1000 / rate - 4) return;
+    if (rate >= 30) watchSpeed((now - last) / 1000, 1 / rate);
     const dt = Math.min(0.05, (now - last) / 1000);
     last = now;
     const slow = reducedMotion.matches;
@@ -170,9 +173,9 @@ export async function createPond({ fishCanvas, shadowCanvas, surfaceCanvas, gard
     // plants float above everything, on their own layer;
     // redraw every frame while one is being dragged, so it keeps up with the pointer
     gardenWait += dt;
-    if (gardenWait >= GARDEN_STEP - 0.004 || garden.holding()) {
+    if (gardenWait >= gardenStep() - 0.004 || garden.holding()) {
       gctx.clearRect(0, 0, W, H);
-      garden.draw(gctx, gardenWait, slow);
+      garden.draw(gctx, Math.min(gardenWait, 0.1), slow);
       gardenWait = 0;
     }
   }
@@ -188,6 +191,7 @@ export async function createPond({ fishCanvas, shadowCanvas, surfaceCanvas, gard
 
   return {
     feed, scare, celebrate, arrange,
+    refresh: resize, // after the choice between smoothness and saving changes
     // floating plants lie on top of everything; stones and grass on the bed lie under it all
     grab: (x, y) => garden.grab(x, y),
     grabBed: (x, y) => bed.grab(x, y),

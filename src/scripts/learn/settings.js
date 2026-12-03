@@ -8,7 +8,7 @@ export const BOTTLES = [6, 12, 18]; // pellets in a full food bottle
 export const CHOICES = [0, 2, 3, 4]; // 0: by age
 export const RATES = { slow: 0.7, normal: 0.9 };
 
-const DEFAULTS = { learning: true, age: 3, lang: "both", bottle: 12, choices: 0, rate: "slow", off: [], voiceEn: "", voiceBn: "", pondMode: "manual", every: 3, counts: {}, sizes: {} };
+const DEFAULTS = { learning: true, age: 3, lang: "both", bottle: 12, choices: 0, rate: "slow", off: [], voiceEn: "", voiceBn: "", pondMode: "manual", every: 3, counts: {}, sizes: {}, power: "auto" };
 
 // saved values are checked, so old or damaged data can't break the game
 const VALID = {
@@ -22,6 +22,7 @@ const VALID = {
   voiceEn: (v) => typeof v === "string",
   voiceBn: (v) => typeof v === "string",
   pondMode: (v) => MODES.includes(v),
+  power: (v) => ["auto", "smooth", "saver"].includes(v),
   every: (v) => EVERY.includes(v),
   counts: (v) => !!v && typeof v === "object",
   sizes: (v) => !!v && typeof v === "object",
@@ -47,6 +48,7 @@ export function createSettings() {
     get every() { return values.every; },
     get counts() { return values.counts; },
     get sizes() { return values.sizes; },
+    get power() { return values.power; },
     // the languages to show and speak, in order
     get languages() { return values.lang === "both" ? ["en", "bn"] : [values.lang]; },
     set(key, value) {

@@ -82,7 +82,7 @@ export function initParentPanel({ button, tip, panel, settings, speech, progress
   function show() {
     form.elements.learning.checked = settings.learning;
     showPond();
-    for (const name of ["age", "lang", "bottle", "choices", "rate", "pondMode", "every"]) form.elements[name].value = String(settings[name]);
+    for (const name of ["age", "lang", "bottle", "choices", "rate", "pondMode", "every", "power"]) form.elements[name].value = String(settings[name]);
     for (const box of form.querySelectorAll("input[name=topic]")) {
       const script = SWITCHES.find((s) => s.id === box.value).script;
       const unused = !!script && !settings.languages.includes(script); // that language is off

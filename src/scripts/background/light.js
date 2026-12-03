@@ -1,4 +1,5 @@
 import { reducedMotion } from "../utils/motion.js";
+import { pace } from "../pond/pace.js";
 
 // The six drifting patches of light from koi-pond.html. They are soft, so a canvas an eighth
 // of the screen size, stretched, looks the same and costs little.
@@ -27,9 +28,9 @@ export function initLight(light) {
 
   function glimmer(now) {
     requestAnimationFrame(glimmer);
-    // 30 redraws a second, half that on a slow machine
+    // 30 redraws a second, half that on a slow machine, and 8 when saving; none while covered
     const slow = light.parentElement.classList.contains("is-low");
-    if (now - drawn < (slow ? 62 : 29)) return;
+    if (now - drawn < (pace.saving ? 125 : slow ? 62 : 29) || (pace.covered && drawn > 0)) return;
     drawn = now;
     shine(reducedMotion.matches ? 0 : now);
   }

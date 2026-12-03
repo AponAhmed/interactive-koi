@@ -11,6 +11,7 @@ import { createSpeech } from "./audio/speech.js";
 import { createSettings, RATES } from "./learn/settings.js";
 import { createLessons } from "./learn/lessons.js";
 import { createGrowth } from "./pond/growth.js";
+import { pace } from "./pond/pace.js";
 import { KOI } from "./koi.js";
 
 const $ = (id) => document.getElementById(id);
@@ -29,6 +30,8 @@ const loader = createLoader({ loader: $("loader"), bar: $("loader-bar"), percent
 let pond = null; // ready once the koi images have loaded
 
 const settings = createSettings();
+pace.follow(() => settings.power);
+settings.onChange((key) => { if (key === "power") pond?.refresh(); });
 const speech = createSpeech({
   enabled: () => sound.on,
   onTalking: (talking) => sound.hush(talking),
