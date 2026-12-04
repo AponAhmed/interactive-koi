@@ -27,7 +27,7 @@ npm run preview  # serve the built files
 ## Learning game
 
 Feeding empties the glass food bottle; a spoken question fills it again. It teaches colours, counting, animals,
-fruits, shapes, big and small, body parts, English and Bangla letters, and numbers, for ages 2 to 5.
+birds, fruits, flowers, vehicles, everyday English words, shapes, big and small, body parts, English and Bangla letters, and numbers, for ages 2 to 5.
 The topics take turns; one of them is done in the pond itself ("Feed the koi three times").
 
 - **Hungry koi:** with the bottle empty they turn slow, and after about 20 seconds start swimming off

@@ -59,6 +59,9 @@ export function shape(id, colour) {
 // a letter card
 export const letter = (character, lang) => `<span class="letter" lang="${lang}">${character}</span>`;
 
+// a written English word
+export const word = (text) => `<span class="word" lang="en">${text}</span>`;
+
 // a number card: the numeral, usually with that many beads for a child who can't read it yet
 export function number(n, digits, withBeads = true) {
   const beads = withBeads ? `<span class="beads">${bead().repeat(n)}</span>` : "";

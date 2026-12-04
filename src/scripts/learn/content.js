@@ -66,6 +66,80 @@ export const FRUITS = [
   { id: "cherries", picture: "🍒", from: 5, en: "cherries", bn: "চেরি", many: true },
 ];
 
+export const BIRDS = [
+  { id: "duck", picture: "🦆", from: 2, en: "duck", bn: "হাঁস", sound: { en: "Quack quack!", bn: "প্যাঁক প্যাঁক!" } },
+  { id: "hen", picture: "🐔", from: 2, en: "hen", bn: "মুরগি", sound: { en: "Cluck cluck!", bn: "কক কক!" } },
+  { id: "parrot", picture: "🦜", from: 2, en: "parrot", bn: "টিয়া" },
+  { id: "crow", picture: "🐦‍⬛", from: 2, en: "crow", bn: "কাক", sound: { en: "Caw caw!", bn: "কা কা!" } },
+  { id: "pigeon", picture: "🕊️", from: 3, en: "pigeon", bn: "কবুতর", sound: { en: "Coo coo!", bn: "বাকবাকুম!" } },
+  { id: "peacock", picture: "🦚", from: 3, en: "peacock", bn: "ময়ূর" },
+  { id: "owl", picture: "🦉", from: 3, en: "owl", bn: "পেঁচা", sound: { en: "Hoot hoot!", bn: "হুতুম হুতুম!" } },
+  { id: "sparrow", picture: "sparrow", from: 4, en: "sparrow", bn: "চড়ুই", sound: { en: "Chirp chirp!", bn: "কিচিরমিচির!" } },
+  { id: "swan", picture: "🦢", from: 4, en: "swan", bn: "রাজহাঁস" },
+  { id: "eagle", picture: "🦅", from: 4, en: "eagle", bn: "ঈগল" },
+  { id: "magpie-robin", picture: "magpie-robin", from: 4, en: "magpie robin", bn: "দোয়েল" },
+  { id: "kingfisher", picture: "kingfisher", from: 5, en: "kingfisher", bn: "মাছরাঙা" },
+  { id: "penguin", picture: "🐧", from: 5, en: "penguin", bn: "পেঙ্গুইন" },
+];
+
+export const FLOWERS = [
+  { id: "rose", picture: "🌹", from: 2, en: "rose", bn: "গোলাপ" },
+  { id: "sunflower", picture: "🌻", from: 2, en: "sunflower", bn: "সূর্যমুখী" },
+  { id: "lotus", picture: "🪷", from: 2, en: "lotus", bn: "পদ্ম" },
+  { id: "water-lily", picture: "water-lily", from: 3, en: "water lily", bn: "শাপলা" },
+  { id: "marigold", picture: "🏵️", from: 3, en: "marigold", bn: "গাঁদা" },
+  { id: "hibiscus", picture: "🌺", from: 3, en: "hibiscus", bn: "জবা" },
+  { id: "tulip", picture: "🌷", from: 4, en: "tulip", bn: "টিউলিপ" },
+  { id: "daisy", picture: "🌼", from: 4, en: "daisy", bn: "ডেইজি" },
+  { id: "jasmine", picture: "jasmine", from: 4, en: "jasmine", bn: "বেলি" },
+  { id: "tuberose", picture: "tuberose", from: 5, en: "tuberose", bn: "রজনীগন্ধা" },
+  { id: "kadam", picture: "kadam", from: 5, en: "kadam flower", bn: "কদম" },
+  { id: "krishnachura", picture: "krishnachura", from: 5, en: "flame tree", bn: "কৃষ্ণচূড়া" },
+];
+
+export const VEHICLES = [
+  { id: "car", picture: "🚗", from: 2, en: "car", bn: "গাড়ি", sound: { en: "Beep beep!", bn: "পিপ পিপ!" } },
+  { id: "bus", picture: "🚌", from: 2, en: "bus", bn: "বাস", sound: { en: "Honk honk!", bn: "ভোঁ ভোঁ!" } },
+  { id: "airplane", picture: "✈️", from: 2, en: "airplane", bn: "উড়োজাহাজ", sound: { en: "Zoom!", bn: "শোঁ শোঁ!" } },
+  { id: "boat", picture: "⛵", from: 2, en: "boat", bn: "নৌকা" },
+  { id: "train", picture: "🚆", from: 3, en: "train", bn: "রেলগাড়ি", sound: { en: "Choo choo!", bn: "ঝিক ঝিক!" } },
+  { id: "bicycle", picture: "🚲", from: 3, en: "bicycle", bn: "সাইকেল", sound: { en: "Ring ring!", bn: "ক্রিং ক্রিং!" } },
+  { id: "rickshaw", picture: "🛺", from: 3, en: "rickshaw", bn: "রিকশা", sound: { en: "Ting ting!", bn: "টুং টাং!" } },
+  { id: "truck", picture: "🚚", from: 4, en: "truck", bn: "ট্রাক" },
+  { id: "motorcycle", picture: "🏍️", from: 4, en: "motorcycle", bn: "মোটরসাইকেল", sound: { en: "Vroom!", bn: "ভুম ভুম!" } },
+  { id: "ship", picture: "🚢", from: 4, en: "ship", bn: "জাহাজ" },
+  { id: "helicopter", picture: "🚁", from: 5, en: "helicopter", bn: "হেলিকপ্টার" },
+  { id: "ambulance", picture: "🚑", from: 5, en: "ambulance", bn: "অ্যাম্বুলেন্স", sound: { en: "Nee naw!", bn: "প্যাঁ পোঁ!" } },
+];
+
+// everyday English words. `many` marks words that take "those are".
+export const WORDS = [
+  { id: "ball", picture: "⚽", from: 2, en: "ball", bn: "বল" },
+  { id: "book", picture: "📚", from: 2, en: "book", bn: "বই" },
+  { id: "cup", picture: "☕", from: 2, en: "cup", bn: "কাপ" },
+  { id: "shoe", picture: "👟", from: 2, en: "shoe", bn: "জুতা" },
+  { id: "bed", picture: "🛏️", from: 2, en: "bed", bn: "বিছানা" },
+  { id: "egg", picture: "🥚", from: 2, en: "egg", bn: "ডিম" },
+  { id: "chair", picture: "🪑", from: 3, en: "chair", bn: "চেয়ার" },
+  { id: "spoon", picture: "🥄", from: 3, en: "spoon", bn: "চামচ" },
+  { id: "house", picture: "🏠", from: 3, en: "house", bn: "বাড়ি" },
+  { id: "tree", picture: "🌳", from: 3, en: "tree", bn: "গাছ" },
+  { id: "hat", picture: "🎩", from: 3, en: "hat", bn: "টুপি" },
+  { id: "door", picture: "🚪", from: 3, en: "door", bn: "দরজা" },
+  { id: "table", picture: "table", from: 4, en: "table", bn: "টেবিল" },
+  { id: "clock", picture: "🕰️", from: 4, en: "clock", bn: "ঘড়ি" },
+  { id: "pencil", picture: "✏️", from: 4, en: "pencil", bn: "পেন্সিল" },
+  { id: "key", picture: "🔑", from: 4, en: "key", bn: "চাবি" },
+  { id: "umbrella", picture: "☂️", from: 4, en: "umbrella", bn: "ছাতা" },
+  { id: "plate", picture: "🍽️", from: 4, en: "plate", bn: "থালা" },
+  { id: "window", picture: "🪟", from: 5, en: "window", bn: "জানালা" },
+  { id: "bag", picture: "🎒", from: 5, en: "bag", bn: "ব্যাগ" },
+  { id: "scissors", picture: "✂️", from: 5, en: "scissors", bn: "কাঁচি", many: true },
+  { id: "toothbrush", picture: "🪥", from: 5, en: "toothbrush", bn: "টুথব্রাশ" },
+  { id: "candle", picture: "🕯️", from: 5, en: "candle", bn: "মোমবাতি" },
+  { id: "lamp", picture: "lamp", from: 5, en: "lamp", bn: "বাতি" },
+];
+
 // drawn by pictures.js
 export const SHAPES = [
   { id: "circle", from: 2, en: "circle", bn: "গোল" },
@@ -148,6 +222,14 @@ export const SAY = {
     en: `Great job! That is ${a(x.en)}. ${x.sound?.en ?? ""}`.trim(),
     bn: `খুব ভালো! এটা ${x.bn}। ${x.sound?.bn ?? ""}`.trim(),
   }),
+
+  // English words: the English is said first, then what it means
+  gotWord: (x) => ({
+    en: `Great job! ${x.many ? "Those are " + x.en : "That is " + a(x.en)}.`,
+    bn: `${x.en} মানে ${x.bn}।`,
+  }),
+  readWord: () => ({ en: "What is this? Tap the word.", bn: "এটা কী? ইংরেজি শব্দটা ছোঁও।" }),
+  notWord: (x) => ({ en: `That word is ${x.en}. Try again.`, bn: "আবার চেষ্টা করো।" }),
 
   findShape: (x) => ({ en: `Find the ${x.en}.`, bn: `${x.bn} খুঁজে বের করো।` }),
 
