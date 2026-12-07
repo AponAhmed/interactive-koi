@@ -8,7 +8,7 @@ import { initInput } from "./ui/input.js";
 import { initInstall } from "./ui/install.js";
 import { initParentPanel } from "./ui/parent.js";
 import { createSpeech } from "./audio/speech.js";
-import { createSettings, RATES } from "./learn/settings.js";
+import { createSettings, RATES, CLIP_RATES } from "./learn/settings.js";
 import { createLessons } from "./learn/lessons.js";
 import { createGrowth } from "./pond/growth.js";
 import { pace } from "./pond/pace.js";
@@ -35,8 +35,11 @@ settings.onChange((key) => { if (key === "power") pond?.refresh(); });
 const speech = createSpeech({
   enabled: () => sound.on,
   onTalking: (talking) => sound.hush(talking),
-  options: () => ({ rate: RATES[settings.rate], voices: { en: settings.voiceEn, bn: settings.voiceBn } }),
+  options: () => ({ rate: RATES[settings.rate], clipRate: CLIP_RATES[settings.rate], voices: { en: settings.voiceEn, bn: settings.voiceBn } }),
 });
+// once the pond is up, save the chosen voices for use without a connection
+setTimeout(() => speech.keep(), 15000);
+settings.onChange((key) => { if (key === "voiceEn" || key === "voiceBn") speech.keep(); });
 $("sound").addEventListener("click", () => { if (!sound.on) speech.stop(); });
 window.addEventListener("pointerup", () => speech.unlock(), { once: true });
 // any first touch or key starts the sound, the background included

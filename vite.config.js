@@ -26,10 +26,18 @@ export default defineConfig({
       workbox: {
         // saved on the first visit
         globPatterns: ["**/*.{html,js,css,png,webp,mp3}"],
+        globIgnores: ["voice/**"], // too many to save at once: see below
         cleanupOutdatedCaches: true,
         navigateFallbackDenylist: [/photos\//], // the credits page is a page of its own
         // the web font is saved the first time it is used
         runtimeCaching: [
+          // recorded sentences are saved as they are used; the app then fetches the rest of a chosen voice
+          {
+            urlPattern: /\/voice\/[\w-]+\/\w+\.mp3$/,
+            handler: "CacheFirst",
+            options: { cacheName: "voice" },
+          },
+          { urlPattern: /\/voice\/[\w-]+\/list\.json$/, handler: "NetworkFirst", options: { cacheName: "voice-lists" } },
           {
             urlPattern: /^https:\/\/fonts\.googleapis\.com\//,
             handler: "StaleWhileRevalidate",

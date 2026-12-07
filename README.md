@@ -58,6 +58,13 @@ On touch screens the pond draws 30 frames a second instead of 60, at slightly lo
 20 after a minute without a touch. Parents can choose **Smoothest** or **Keep cool** under **Pond**.
 The numbers are in [src/scripts/pond/pace.js](src/scripts/pond/pace.js).
 
+## Voices
+
+Sentences are recorded in advance, in `public/voice/`: a child, a woman and a man in English, and three
+voices in Bangla, chosen by parents under **Voice**. The device's own voices can be chosen instead,
+and are used for anything not recorded. After changing words, run `python tools/voice/generate.py`
+(it explains what it needs, and the terms of the voices).
+
 ## Install as an app
 
 The built site is a Progressive Web App: the page offers to install it (a card on the first visit and

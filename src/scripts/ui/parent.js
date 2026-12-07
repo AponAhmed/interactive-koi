@@ -1,4 +1,5 @@
 import { SAY } from "../learn/content.js";
+import { VOICES } from "../audio/clips.js";
 import { TOPICS } from "../learn/questions.js";
 import { renderReport } from "./report.js";
 import { ELEMENTS, wantedCounts, wantedSizes } from "../pond/elements.js";
@@ -68,14 +69,22 @@ export function initParentPanel({ button, tip, panel, settings, speech, progress
     say("learned", many(progress.solved, "question answered", "questions answered"));
   }
 
-  // the voices installed for each language; the list can arrive late
+  // the recorded voices, then those installed on the device; the device's list can arrive late
   function listVoices() {
     for (const [lang, key] of [["en", "voiceEn"], ["bn", "voiceBn"]]) {
-      const select = form.elements[key], found = speech.voices(lang);
-      select.replaceChildren(new Option(found.length ? "Automatic" : "None on this device", ""),
-        ...found.map((v) => new Option(`${v.name} (${v.lang})`, v.name)));
-      select.value = found.some((v) => v.name === settings[key]) ? settings[key] : "";
-      select.disabled = !found.length;
+      const select = form.elements[key];
+      const group = (label, choices) => {
+        const box = document.createElement("optgroup");
+        box.label = label;
+        box.append(...choices);
+        return box;
+      };
+      const recorded = VOICES.filter((v) => v.lang === lang)
+        .map((v, i) => new Option(v.name, i ? "clip:" + v.id : ""));
+      const device = speech.voices(lang).map((v) => new Option(`${v.name} (${v.lang})`, v.name));
+      select.replaceChildren(group("Recorded", recorded), group("This device", [new Option("Automatic", "device"), ...device]));
+      select.value = settings[key];
+      if (select.selectedIndex < 0) select.value = "";
     }
   }
 

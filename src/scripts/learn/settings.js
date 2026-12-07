@@ -6,7 +6,8 @@ export const AGES = [2, 3, 4, 5];
 export const LANGUAGES = ["en", "bn", "both"];
 export const BOTTLES = [6, 12, 18]; // pellets in a full food bottle
 export const CHOICES = [0, 2, 3, 4]; // 0: by age
-export const RATES = { slow: 0.7, normal: 0.9 };
+export const RATES = { slow: 0.7, normal: 0.9 };        // device voices
+export const CLIP_RATES = { slow: 0.92, normal: 1.06 }; // recorded voices
 
 const DEFAULTS = { learning: true, age: 3, lang: "both", bottle: 12, choices: 0, rate: "slow", off: [], voiceEn: "", voiceBn: "", pondMode: "manual", every: 3, counts: {}, sizes: {}, power: "auto" };
 
