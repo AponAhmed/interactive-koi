@@ -36,6 +36,7 @@ export function createSchool(painted, view) {
       f.mirror = copy % 2 === 1;
       f.girth = GIRTHS[i];
     }
+    f.beat /= Math.sqrt(SHARES[i]); // small fish beat their tails faster
     return f;
   }
 
@@ -114,7 +115,7 @@ export function createSchool(painted, view) {
     if (seen(f)) return;
     const head = f.pts[0];
     f.heading = Math.atan2(view.H / 2 - head.y, view.W / 2 - head.x);
-    f.turnVel = 0;
+    f.turnVel = f.curl = f.trail = 0;
     for (let i = 1; i < N; i++) {
       f.pts[i].x = head.x - Math.cos(f.heading) * f.seg * i;
       f.pts[i].y = head.y - Math.sin(f.heading) * f.seg * i;

@@ -1,4 +1,5 @@
 export const N = 16;           // spine points along the body
+export const PIVOT = 4;        // the point a koi turns about, a little behind its head
 export const BODY = 0.72;      // share of total length that is body (rest is tail fin)
 export const COLS = 48;        // sprite mesh resolution, along the body
 export const ROWS = 16;        // and across it

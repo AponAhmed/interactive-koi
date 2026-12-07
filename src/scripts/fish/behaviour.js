@@ -1,5 +1,18 @@
 import { rand, clamp, wrap, smooth, TAU } from "../utils/math.js";
-import { N, GULP_TIME } from "./constants.js";
+import { N, PIVOT, GULP_TIME } from "./constants.js";
+
+// How a koi cruises: a few tail strokes, a long glide, now and then a rest.
+// `speed` and `kick` are shares of the usual; `time` is how long it lasts, in seconds.
+const STROKES = {
+  swim: { speed: 1.35, kick: 1.25, time: [1.2, 3.2] },
+  glide: { speed: 0.6, kick: 0.3, time: [1.5, 4] },
+  rest: { speed: 0.15, kick: 0.22, time: [1.5, 3.5] },
+};
+
+function nextStroke(f) {
+  f.stroke = f.stroke !== "swim" ? "swim" : Math.random() < 0.18 ? "rest" : "glide";
+  f.strokeT = rand(...STROKES[f.stroke].time);
+}
 
 // One time step for one fish: pick a goal, steer, swim and bend the spine.
 // Returns the pellet it struck at, if any.
@@ -31,11 +44,13 @@ export function update(f, dt, W, H, school, food, slow) {
     f.wanderT -= dt;
     if (f.wanderT <= 0 || Math.hypot(f.wander.x - head.x, f.wander.y - head.y) < f.len * 0.3) {
       f.wander = { x: rand(W * 0.12, W * 0.88), y: rand(H * 0.12, H * 0.88) };
-      f.wanderT = rand(5, 11);
+      f.wanderT = rand(6, 14);
     }
     tx = f.wander.x; ty = f.wander.y;
   }
-  let desired = Math.atan2(ty - head.y, tx - head.x);
+  // aim from the point it turns about, which stays steady while the head swings
+  const pivot = f.pts[PIVOT];
+  let desired = Math.atan2(ty - pivot.y, tx - pivot.x);
 
   // Watch for other koi: pick a side to pass the nearest one on, and slow if it is in the way.
   let brake = 1, crowd = 0;
@@ -67,17 +82,29 @@ export function update(f, dt, W, H, school, food, slow) {
     }
   }
   // turn back from the edges, unless it means to leave
-  const m = f.len * 0.3, leaving = !!f.away && !goal && !f.flee;
+  const m = Math.min(f.len * 0.42, Math.min(W, H) * 0.3), leaving = !!f.away && !goal && !f.flee;
   const over = leaving ? 0 : Math.max(m - head.x, head.x - (W - m), m - head.y, head.y - (H - m), 0);
   if (over > 0) {
     const c = Math.atan2(H / 2 - head.y, W / 2 - head.x);
     desired = wrap(desired + wrap(c - desired) * clamp(0.4 + over / m, 0, 1));
   }
 
+  const cruising = !goal && !f.flee && !f.gulp && !f.away;
+  if (cruising && (f.strokeT -= dt) <= 0) nextStroke(f);
+  const stroke = cruising ? STROKES[f.stroke] : null;
+  // nobody swims in a straight line for long
+  if (cruising && !over && crowd < 0.2) {
+    const { size, rate, from } = f.meander;
+    f.meander.from = from + dt * rate;
+    desired = wrap(desired + Math.sin(from) * size);
+  }
+
   const diff = wrap(desired - f.heading);
-  const maxTurn = f.flee ? 5.5 : goal ? 2.6 : 0.85 + (over > 0 ? 1 : 0) + crowd * 1.4;
-  const tv = clamp(diff * (f.flee ? 6 : goal ? 3 : 1.2 + crowd * 1.5), -maxTurn, maxTurn);
-  f.turnVel += (tv - f.turnVel) * Math.min(1, dt * (f.flee ? 10 : 3));
+  // a koi can only turn so tightly: the slower it goes, the slower it comes round
+  const maxTurn = f.flee ? 5.5 : goal ? 2.6
+    : (0.22 + 0.4 * Math.min(1.5, f.speed / f.base) + (over > 0 ? 0.8 : 0) + crowd * 1.4) * f.agility;
+  const tv = clamp(diff * (f.flee ? 6 : goal ? 3 : (0.9 + crowd * 1.5) * f.agility), -maxTurn, maxTurn);
+  f.turnVel += (tv - f.turnVel) * Math.min(1, dt * (f.flee ? 10 : goal ? 4 : 2 * f.agility));
   f.heading = wrap(f.heading + f.turnVel * dt);
 
   const facing = (1 + Math.cos(diff)) / 2;
@@ -87,28 +114,23 @@ export function update(f, dt, W, H, school, food, slow) {
     : goal ? f.len * (0.2 + 0.9 * clamp(nd / (f.len * 1.1), 0, 1)) * (0.35 + 0.65 * facing)
     : leaving ? (Math.hypot(tx - head.x, ty - head.y) < f.len * 0.3 ? 0 : f.base) // wait once out of sight
     : over > f.len * 0.5 ? f.base * 2.4 // hurrying back from outside
-    : f.base * f.energy * (f.gulp ? 0.55 : 1);
-  f.speed += (want * brake * (slow ? 0.5 : 1) - f.speed) * Math.min(1, dt * (f.flee ? 9 : brake < 0.9 ? 3.5 : goal ? 2.5 : 0.8));
+    : f.base * f.energy * (f.gulp ? 0.55 : f.pace * stroke.speed);
+  const target = want * brake * (slow ? 0.5 : 1);
+  // it pushes off quickly, but coasts a long way once the tail stops
+  const change = f.flee ? 9 : brake < 0.9 ? 3.5 : goal ? 2.5 : target > f.speed ? 1.4 : 0.55;
+  f.speed += (target - f.speed) * Math.min(1, dt * change);
   const sf = f.speed / f.base;
-  f.phase += dt * (2.2 + sf * 1.8) * vigour; // the tail beats slower too
+  // the tail works hard to dash or to come round, and hardly at all in a glide
+  const kick = (stroke ? stroke.kick : 1.2) + Math.min(0.7, Math.abs(f.turnVel) * 0.35);
+  f.kick += (kick - f.kick) * Math.min(1, dt * 2.5);
+  f.phase += dt * (1.2 + sf * 1.5 + f.kick * 1.3) * f.beat * vigour; // a tired tail beats slower too
 
-  head.x += Math.cos(f.heading) * f.speed * dt;
-  head.y += Math.sin(f.heading) * f.speed * dt;
-
-  // follow-the-leader spine with a bend limit so the body curves smoothly
-  let prev = f.heading;
-  for (let i = 1; i < N; i++) {
-    const a = f.pts[i - 1], b = f.pts[i];
-    let ang = Math.atan2(a.y - b.y, a.x - b.x);
-    const d = wrap(ang - prev), lim = 0.2;
-    if (d > lim) ang = prev + lim; else if (d < -lim) ang = prev - lim;
-    b.x = a.x - Math.cos(ang) * f.seg;
-    b.y = a.y - Math.sin(ang) * f.seg;
-    prev = ang;
-  }
+  pivot.x += Math.cos(f.heading) * f.speed * dt;
+  pivot.y += Math.sin(f.heading) * f.speed * dt;
+  bendBody(f, dt);
 
   // swimming undulation, stronger toward the tail
-  const amp = f.len * 0.03 * clamp(0.6 + 0.4 * sf, 0.6, 1.6);
+  const amp = f.len * 0.03 * clamp(f.kick, 0.25, 1.6);
   for (let i = 0; i < N; i++) {
     const t = i / (N - 1);
     const a = i === 0 ? f.pts[0] : f.pts[i - 1], b = i === 0 ? f.pts[1] : f.pts[i];
@@ -129,4 +151,28 @@ export function update(f, dt, W, H, school, food, slow) {
     return goal;
   }
   return null;
+}
+
+// Lays the spine out around the pivot. A turning koi curves into the turn, head first; the tail swings
+// out the other way, and is still coming round after the head has straightened.
+function bendBody(f, dt) {
+  f.curl += (clamp(f.turnVel * 0.75, -1.5, 1.5) - f.curl) * Math.min(1, dt * 7);
+  f.trail += (f.curl - f.trail) * Math.min(1, dt * 3.5);
+  // direction of the piece of spine ahead of point i, pointing towards the head
+  const way = (i) => {
+    const t = (i - 0.5) / (N - 1), at = PIVOT / (N - 1);
+    if (t < at) return f.heading + f.curl * 0.4 * (1 - t / at);
+    const back = (t - at) / (1 - at);
+    return f.heading - (f.curl + (f.trail - f.curl) * back) * back ** 1.3;
+  };
+  for (let i = PIVOT; i > 0; i--) {
+    const a = way(i);
+    f.pts[i - 1].x = f.pts[i].x + Math.cos(a) * f.seg;
+    f.pts[i - 1].y = f.pts[i].y + Math.sin(a) * f.seg;
+  }
+  for (let i = PIVOT + 1; i < N; i++) {
+    const a = way(i);
+    f.pts[i].x = f.pts[i - 1].x - Math.cos(a) * f.seg;
+    f.pts[i].y = f.pts[i - 1].y - Math.sin(a) * f.seg;
+  }
 }

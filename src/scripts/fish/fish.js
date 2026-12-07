@@ -15,6 +15,14 @@ export function makeFish(W, H, len, variety, sprite) {
     width: len * (sprite ? 0.075 : 0.1), heading: h, turnVel: 0,
     base: len * (sprite ? 0.17 : 0.22), speed: len * 0.2,
     phase: rand(0, TAU),
+    // each koi has habits of its own, so that no two swim in step
+    pace: rand(0.75, 1.25),   // how fast it likes to cruise
+    beat: rand(0.85, 1.15),   // how quickly its tail beats
+    agility: rand(0.75, 1.2), // how readily it turns
+    meander: { size: rand(0.2, 0.55), rate: TAU / rand(7, 16), from: rand(0, TAU) },
+    stroke: "swim", strokeT: rand(0.2, 3), // swimming, gliding or hanging still, and for how much longer
+    kick: 1,                  // how strongly the tail is working
+    curl: 0, trail: 0,        // how far the body is bent by a turn, and the tail, which lags behind
     wander: { x, y }, wanderT: 0,
     variety, patches: variety.patches(),
     sprite, mesh: sprite ? new Float32Array((COLS + 1) * (ROWS + 1) * 2) : null,
